@@ -7,6 +7,7 @@ import '../backend/feature_limits.dart';
 import '../widgets/daily_limit.dart';
 import '../theme/board_theme.dart';
 import '../l10n/app_language.dart';
+import '../share/match_share.dart';
 import '../widgets/promotion_picker.dart';
 import '../widgets/rok_style.dart';
 import 'dart:math' as math;
@@ -181,6 +182,9 @@ class _PlayScreenState extends State<PlayScreen> {
         content: LText(status),
         actions: [
           TextButton(
+              onPressed: () => shareResult(won),
+              child: const LText('Maçı paylaş')),
+          TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: const LText('Tahtayı incele')),
           TextButton(
@@ -196,6 +200,28 @@ class _PlayScreenState extends State<PlayScreen> {
               },
               child: const LText('Menüye dön')),
         ],
+      ),
+    );
+  }
+
+  /// The finished game as a picture with its moves attached. It is offered
+  /// from the result dialog, where the position is still the final one.
+  Future<void> shareResult(bool won) async {
+    final drawn = !resigned && !game.in_checkmate;
+    final winner = won ? human : (human == c.Color.WHITE ? c.Color.BLACK : c.Color.WHITE);
+    await shareMatch(
+      context,
+      fen: game.fen,
+      headline: won
+          ? 'Kazandın!'
+          : drawn
+              ? 'Berabere'
+              : 'Kaybettin',
+      detail: status,
+      pgn: buildPgn(
+        moves: game.getHistory().cast<String>(),
+        result: drawn ? '1/2-1/2' : (winner == c.Color.WHITE ? '1-0' : '0-1'),
+        startingFen: startingFen,
       ),
     );
   }

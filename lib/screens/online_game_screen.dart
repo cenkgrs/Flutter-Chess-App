@@ -2,6 +2,7 @@ import '../backend/analytics.dart';
 import '../widgets/premove_indicator.dart';
 import '../theme/board_theme.dart';
 import '../l10n/app_language.dart';
+import '../share/match_share.dart';
 import '../widgets/promotion_picker.dart';
 import '../widgets/rok_style.dart';
 import 'profile_screen.dart';
@@ -242,6 +243,10 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
             reason.isEmpty ? null : LText(reason, textAlign: TextAlign.center),
         actions: [
           TextButton(
+            onPressed: () => _shareResult(row, outcome, reason),
+            child: const LText('Maçı paylaş'),
+          ),
+          TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child: const LText('Tahtaya dön'),
           ),
@@ -337,6 +342,29 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
         await _refreshGame();
       }
     }
+  }
+
+  /// The finished game as a picture with its moves attached. The result
+  /// comes from the row rather than the board: a game can end by resignation
+  /// or by a clock, with no mate anywhere in the position.
+  Future<void> _shareResult(
+      Map<String, dynamic> row, PlayerGameOutcome outcome, String reason) {
+    final winner = row['result'];
+    return shareMatch(
+      context,
+      fen: _game.fen,
+      headline: outcomeLabel(outcome),
+      detail: reason.isEmpty ? 'Çevrimiçi oyun' : reason,
+      pgn: buildPgn(
+        moves: _game.getHistory().cast<String>(),
+        result: switch (winner) {
+          'white' => '1-0',
+          'black' => '0-1',
+          'draw' => '1/2-1/2',
+          _ => '*',
+        },
+      ),
+    );
   }
 
   Future<void> _finish(c.Chess game) async {

@@ -1009,6 +1009,10 @@ const translations = <String, List<String>>{
   ],
   'Beyaz': ['White', 'Weiß', 'Белые'],
   'Siyah': ['Black', 'Schwarz', 'Чёрные'],
+  'Maçı paylaş': ['Share the game', 'Partie teilen', 'Поделиться партией'],
+  // A name, the same in every language; it is here only because every
+  // fixed string the app shows must be.
+  'ROK Chess': ['ROK Chess', 'ROK Chess', 'ROK Chess'],
   'Piyonunu terfi ettir': [
     'Promote your pawn',
     'Bauern umwandeln',
