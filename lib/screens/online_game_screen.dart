@@ -2,6 +2,7 @@ import '../backend/analytics.dart';
 import '../widgets/premove_indicator.dart';
 import '../theme/board_theme.dart';
 import '../l10n/app_language.dart';
+import '../widgets/promotion_picker.dart';
 import '../widgets/rok_style.dart';
 import 'profile_screen.dart';
 import 'dart:async';
@@ -282,23 +283,8 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
     if (candidates.isNotEmpty) {
       var move = candidates.first;
       if (move.promotion != null) {
-        final promotion = await showDialog<String>(
-          context: context,
-          builder: (context) => RokDialog(
-            title: const LText('Piyonunu terfi ettir'),
-            actions: ['q', 'r', 'b', 'n']
-                .map((piece) => TextButton(
-                      onPressed: () => Navigator.pop(context, piece),
-                      child: LText(const {
-                        'q': 'Vezir',
-                        'r': 'Kale',
-                        'b': 'Fil',
-                        'n': 'At',
-                      }[piece]!),
-                    ))
-                .toList(),
-          ),
-        );
+        final promotion = await askPromotion(
+            context, _isWhite ? c.Color.WHITE : c.Color.BLACK);
         if (!mounted || promotion == null) return;
         move =
             candidates.firstWhere((item) => item.promotion?.name == promotion);

@@ -7,6 +7,7 @@ import '../backend/feature_limits.dart';
 import '../widgets/daily_limit.dart';
 import '../theme/board_theme.dart';
 import '../l10n/app_language.dart';
+import '../widgets/promotion_picker.dart';
 import '../widgets/rok_style.dart';
 import 'dart:math' as math;
 
@@ -327,24 +328,7 @@ class _PlayScreenState extends State<PlayScreen> {
       var move = candidates.first;
       if (move.promotion != null) {
         final ticket = generation;
-        final promotion = await showDialog<String>(
-            context: context,
-            builder: (context) => RokDialog(
-                  title: const LText('Piyonunu terfi ettir'),
-                  content: Wrap(
-                      spacing: 8,
-                      children: ['q', 'r', 'b', 'n']
-                          .map((p) => TextButton(
-                                onPressed: () => Navigator.pop(context, p),
-                                child: LText({
-                                  'q': 'Vezir',
-                                  'r': 'Kale',
-                                  'b': 'Fil',
-                                  'n': 'At'
-                                }[p]!),
-                              ))
-                          .toList()),
-                ));
+        final promotion = await askPromotion(context, human);
         if (!mounted || ticket != generation || promotion == null) return;
         move = candidates.firstWhere((m) => m.promotion?.name == promotion);
       }
