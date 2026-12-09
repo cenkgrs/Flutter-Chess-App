@@ -1,7 +1,11 @@
-# App Store 1.0 — doldurulacak alanlar
+# App Store — canlı mağaza metinleri
 
-Bu dosya App Store Connect'te elle girilecek metinleri tutar. Uygulamanın ne
+Bu dosya App Store Connect'te **şu an duran** metinleri tutar. Uygulamanın ne
 topladığı değiştiğinde App Privacy bölümü de güncellenmeli.
+
+8 Aralık 2026'da gerçek ASC içeriğiyle eşitlendi: buradaki 1.0 açıklaması hiç
+yayına girmemiş bir taslaktı ve 1.1 hazırlanırken karışıklığa yol açtı. Bir
+alanı ASC'de değiştirirsen burayı da değiştir; ayrışırlarsa ASC doğrudur.
 
 ## App Privacy
 
@@ -49,18 +53,25 @@ Build yüklenip işlenmeden bu bölüm görünmez. Göründüğünde:
 ROK is a chess app. Most of it works without an account: play against the
 engine, puzzles, daily puzzle, board and piece themes.
 
-An account is required for online play, friend rooms and puzzle duels. Please
-use the demo account above.
+An account is required for online play, friend rooms, puzzle duels and the
+rating boards. Please use the demo account above.
 
 ROK Premium removes the daily limit on the in-game assistant and on post-game
-analysis. A signed-in free user gets one assisted game and one analysis per
-day; guests are not limited. The subscription is reached from the profile icon
-on the home screen, then "ROK Premium".
+analysis, and unlocks four of the nine boards and four of the nine piece
+sets. A signed-in free user gets one assisted game and one analysis per day;
+guests are not limited. The subscription is reached from the menu button at
+the top right of the home screen, then "ROK Premium".
 
 The chess engine is Stockfish, licensed under GPL-3.0-or-later. The licence
 notice and a link to the exact source revision of this build are in the app
-under Profile > Open source.
+under Settings > Open source.
 ```
+
+Notun içindeki yol tarifleri arayüz değiştikçe eskiyor. 1.1'de ikisi birden
+eskimişti: Premium artık profil ikonundan değil sağ üstteki menü düğmesinden
+açılıyor, açık kaynak bildirimi de Profile'dan Settings'e taşındı. Arayüzde
+bir giriş noktası taşındığında bu notu da güncelle — reviewer tarifi takip
+edip bulamazsa ret geliyor.
 
 ## Metadata
 
@@ -75,44 +86,42 @@ metni girilmedi; girilmezse Apple İngilizce'yi gösterir.
 
 **Promotional Text (170):**
 ```
-An in-game assistant that names the move and says why. Daily puzzles, puzzle
-duels against real opponents, and nine board and piece sets to play on.
+An in-game assistant that names the move and says why. Rated boards for every
+clock, daily puzzles, puzzle duels, and nine board and piece sets to play on.
 ```
 
 **Description:**
 ```
-ROK is chess on a board worth looking at, with a coach that talks back.
+Play chess your way with ROK Chess.
 
-AN ASSISTANT THAT EXPLAINS
-Ask mid-game and ROK names the move, draws the arrow and tells you what it
-wins — then shows the line it expects to follow. After the game, the review
-walks every move with an engine verdict: best, good, inaccuracy, mistake,
-blunder.
+Challenge players online, continue interrupted matches without losing your
+position, and improve your game through puzzles and competitive puzzle duels.
 
-PLAY THE COMPUTER
-A Stockfish engine at the strength you pick, from a gentle 800 to a level
-that will punish you. Pick your opponent's rating before the game starts.
+FEATURES
 
-PLAY ONLINE
-Rated matches against real players in bullet, blitz, rapid and classical.
-Clocks run on the server, so a dropped connection does not lose your game —
-reopen the app and the match is still there. Invite a friend with a six-digit
-room code.
+• Play online chess with reliable match recovery
+• Continue active games after reconnecting
+• Solve chess puzzles and compete in puzzle duels
+• Practice against the computer
+• Get guidance from the built-in chess assistant
+• Use premoves for faster online play
+• Draw arrows and mark squares on the board
+• Climb rating boards in bullet, blitz, rapid and classical
+• Play on nine boards and nine piece sets
+• Share a finished game as a picture with its moves
+• Choose from English, Turkish, German, and Russian
+• Review your games and track your progress
 
-PUZZLES AND DUELS
-A new puzzle every day with a streak to keep. In a puzzle duel you race an
-opponent through the same ten puzzles and watch their board live.
-
-NINE BOARDS, NINE PIECE SETS
-Wood, marble, slate, ice, glass, porcelain, art deco and more. Board and
-pieces are chosen separately.
+Whether you want a quick match, focused puzzle practice, or a deeper look at
+your position, ROK Chess keeps everything in one clean chess experience.
 
 ROK PREMIUM
-Free accounts get one assisted game and one game review per day. Premium
-makes both unlimited. Monthly and yearly; renews automatically unless
-cancelled in your Apple account settings.
-
-Plays in English, German, Russian and Turkish.
+Free accounts get one assisted game and one game review per day. ROK Premium
+makes both unlimited and unlocks four of the nine boards and four of the nine
+piece sets. Available monthly or yearly. Payment is charged to your Apple
+Account at confirmation of purchase. The subscription renews automatically
+unless cancelled at least 24 hours before the end of the current period;
+manage or cancel it in your Apple Account settings.
 
 Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://cenkgrs.github.io/rok-site/privacy.html
@@ -120,10 +129,13 @@ Privacy Policy: https://cenkgrs.github.io/rok-site/privacy.html
 
 **Keywords (100):**
 ```
-chess,puzzle,tactics,board game,strategy,online,duel,stockfish,endgame,coach,blitz,elo
+puzzle,tactics,board game,strategy,online,duel,stockfish,endgame,coach,blitz,elo,rating
 ```
 
-### Neden açıklamanın içinde
+`chess` bilerek yok: Apple uygulama adını zaten indeksliyor ve ad "ROK Chess".
+Türkçe tarafta `satranç` duruyor, çünkü o ada dahil değil.
+
+### Neden EULA açıklamanın içinde
 
 4 Kasım 2026'da 1.0 bu yüzden reddedildi: abonelik satan bir uygulamanın
 EULA bağlantısı **App Store ürün sayfasında** görünmek zorunda; uygulamanın
@@ -135,46 +147,49 @@ Yeni dil eklenirse bu iki satır da eklenmeli.
 
 ### Türkçe
 
+8 Aralık 2026'da, 1.1 ile birlikte açıldı. Ekran görüntüleri ve adlar birincil
+dilden türetiliyor; dile özel girilen yalnızca description ve keywords.
+
 **Subtitle (30):** Satranç, bulmaca ve düello
 
 **Promotional Text (170):**
 ```
-Hamleyi adıyla söyleyen bir oyun içi asistan. Günlük bulmacalar, gerçek
-rakiplere karşı bulmaca düellosu ve dokuz tahta ile taş seti.
+Hamleyi adıyla söyleyen bir oyun içi asistan. Her saat için puan tablosu,
+günlük bulmacalar, bulmaca düellosu ve dokuz tahta ile taş seti.
 ```
 
 **Description:**
 ```
-ROK, bakmaya değer bir tahtada oynanan satranç — üstüne konuşan bir antrenörle.
+ROK Chess ile satrancı kendi tarzında oyna.
 
-AÇIKLAYAN ASİSTAN
-Oyunun ortasında sor; ROK hamleyi adıyla söyler, oku çizer, ne kazandırdığını
-anlatır ve beklediği devamı gösterir. Maç bitince inceleme her hamleyi motor
-değerlendirmesiyle gezer: en iyi, iyi, isabetsizlik, hata, vahim hata.
+Çevrimiçi rakiplere meydan oku, kesilen maçlara konumunu kaybetmeden devam
+et, bulmacalar ve bulmaca düellolarıyla oyununu geliştir.
 
-BİLGİSAYARA KARŞI OYNA
-Stockfish motoru, senin seçtiğin güçte. Rakibin rating'ini maç başlamadan
-belirle.
+ÖZELLİKLER
 
-ONLINE OYNA
-Bullet, blitz, rapid ve klasik dereceli maçlar. Saatler sunucuda işler;
-bağlantın koparsa maçı kaybetmezsin, uygulamayı açtığında kaldığı yerde
-durur. Arkadaşını altı haneli oda koduyla çağır.
+• Bağlantı koptuğunda maçı kaybettirmeyen çevrimiçi satranç
+• Yeniden bağlandığında kaldığı yerden süren oyunlar
+• Satranç bulmacaları ve bulmaca düelloları
+• Bilgisayara karşı alıştırma
+• Yerleşik satranç asistanından yol gösterme
+• Çevrimiçi oyunda hız kazandıran ön hamle
+• Tahtaya ok çizme ve kare işaretleme
+• Bullet, blitz, rapid ve klasik için ayrı puan tabloları
+• Dokuz tahta ve dokuz taş seti
+• Biten maçı resim olarak ve hamleleriyle paylaşma
+• Türkçe, İngilizce, Almanca ve Rusça
+• Maçlarını inceleme ve gelişimini takip etme
 
-BULMACA VE DÜELLO
-Her gün yeni bir bulmaca ve koruman gereken bir seri. Bulmaca düellosunda
-rakibinle aynı on bulmacayı yarışır, onun tahtasını canlı izlersin.
-
-DOKUZ TAHTA, DOKUZ TAŞ SETİ
-Ahşap, mermer, arduvaz, buz, cam, porselen, art deco ve dahası. Tahta ile
-taşlar ayrı ayrı seçilir.
+Hızlı bir maç, odaklı bir bulmaca çalışması ya da konumuna daha derin bir
+bakış — ROK Chess hepsini tek bir sade satranç deneyiminde tutuyor.
 
 ROK PREMIUM
 Ücretsiz hesaplar günde bir asistanlı maç ve bir maç incelemesi yapabilir.
-Premium ikisini de sınırsız yapar. Aylık ve yıllık; Apple hesap ayarlarından
-iptal edilmedikçe otomatik yenilenir.
-
-Türkçe, İngilizce, Almanca ve Rusça oynanır.
+ROK Premium ikisini de sınırsız yapar, ayrıca dokuz tahtanın dördünü ve dokuz
+taş setinin dördünü açar. Aylık ve yıllık seçenekler var. Ödeme, satın alma
+onaylandığında Apple Hesabından tahsil edilir. Abonelik, dönem bitiminden en
+az 24 saat önce iptal edilmedikçe otomatik yenilenir; Apple Hesap ayarlarından
+yönetebilir veya iptal edebilirsin.
 
 Kullanım Koşulları (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Gizlilik Politikası: https://cenkgrs.github.io/rok-site/privacy.html
