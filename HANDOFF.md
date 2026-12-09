@@ -135,10 +135,14 @@ bash tools/verify_release_source.sh "$(git rev-parse HEAD)"
 Kontrol geçerse iOS release'i kaynak revizyonunu gömerek alın:
 
 ```sh
-flutter build ipa --release \
-  --dart-define-from-file=supabase.env.json \
-  --dart-define=ROK_SOURCE_REVISION="$(git rev-parse HEAD)"
+./tools/build_release.sh
 ```
+
+Bu komutu elle yazma. 8 Aralık 2026'da 1.1 elle derlendi, `ROK_SOURCE_REVISION`
+düştü ve mağazaya açılmayan bir uygulama gitti: `verifyReleaseSourceIsPinned()`
+`runApp`'ten önce fırlıyor, kullanıcı splash ekranında kalıyor. Script define'ları
+kendisi koyuyor, ayrıca çalışma dizini kirliyse veya HEAD push edilmemişse
+derlemeyi reddediyor — gömülü kaynak bağlantısının 404 vermemesi için.
 
 `ROK_SOURCE_REVISION` verilmezse release uygulaması başlangıçta durur. Profil →
 Açık kaynak lisansları → Tam kaynak kodunu aç bağlantısının bu commit'i açtığını
