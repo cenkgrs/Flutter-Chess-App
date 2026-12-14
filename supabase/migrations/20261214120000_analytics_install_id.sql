@@ -23,8 +23,9 @@ create index analytics_events_install_idx
 
 -- Writing ---------------------------------------------------------------
 
--- The signature gains a parameter rather than replacing one, so a copy of the
--- app that predates this migration keeps logging; its rows simply carry null.
+-- The signature gains a parameter with a default rather than replacing one, so
+-- a copy of the app that predates this migration keeps logging; its rows
+-- simply carry null.
 create or replace function public.log_analytics_event(
   p_event text,
   p_metadata jsonb default '{}'::jsonb,
@@ -49,9 +50,12 @@ revoke all on function public.log_analytics_event(text,jsonb,text,text,uuid) fro
 grant execute on function public.log_analytics_event(text,jsonb,text,text,uuid)
   to anon, authenticated;
 
--- The old four-argument signature is gone; a client calling it would silently
--- stop being logged, which is worse than an error nobody sees. Drop it so the
--- call fails loudly in testing instead.
+-- Dropping the old four-argument signature is what keeps the copies already on
+-- people's phones working. Left in place there would be two candidates for a
+-- four-key call and PostgREST would refuse it as ambiguous; the app swallows
+-- analytics failures, so every event from the store build would vanish without
+-- a sound. With only the five-argument function left, the old call resolves to
+-- it and p_install_id falls to its default.
 drop function if exists public.log_analytics_event(text,jsonb,text,text);
 
 -- Reading ---------------------------------------------------------------
