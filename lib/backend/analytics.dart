@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'app_backend.dart';
+import 'install_id.dart';
 
 /// Product analytics. Every event in the app goes through here; no screen
 /// writes to Supabase itself.
@@ -14,7 +15,9 @@ import 'app_backend.dart';
 ///
 /// The row's user is taken from the session by the database, not sent from
 /// here, so a guest is recorded as a guest and a member cannot be attributed
-/// to anyone else.
+/// to anyone else. The install id travels the other way, from the device,
+/// because a signed-out phone has nothing the server could look it up by; it
+/// buckets guest events and carries no authority. See [InstallId].
 
 enum AnalyticsEvent {
   appOpened('app_opened'),
@@ -96,6 +99,8 @@ class AnalyticsService {
         'p_metadata': metadata ?? const <String, dynamic>{},
         'p_app_version': appVersion,
         'p_platform': currentPlatform,
+        if (InstallId.instance.value != null)
+          'p_install_id': InstallId.instance.value,
       };
       if (request != null) {
         await request!('log_analytics_event', params).timeout(_timeout);

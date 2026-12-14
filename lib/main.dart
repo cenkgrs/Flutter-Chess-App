@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'backend/app_backend.dart';
+import 'backend/install_id.dart';
 import 'backend/puzzle_reminder.dart';
 import 'screens/home_menu_screen.dart';
 import 'route_observer.dart';
@@ -25,6 +26,7 @@ Future<void> main() async {
   });
   await loadAppVersion();
   await AppBackend.initialize();
+  await InstallId.instance.load();
   await AppLanguage.instance.load();
   await GameSounds.instance.load();
   await PuzzleReminder.instance.load();

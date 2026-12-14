@@ -67,6 +67,16 @@ export const users = (from, to, limit = 100, offset = 0) =>
     p_offset: offset,
   });
 
+// Installs, not people. A signed-out phone has no account to group by, so the
+// app sends a random id it keeps locally; this reads those back as rows.
+export const guestInstalls = (from, to, limit = 100, offset = 0) =>
+  rpc('analytics_guest_installs', {
+    p_from: iso(from),
+    p_to: iso(to),
+    p_limit: limit,
+    p_offset: offset,
+  });
+
 export const eventLog = (from, to, event = null, limit = 200, offset = 0) =>
   rpc('analytics_event_log', {
     p_from: iso(from),

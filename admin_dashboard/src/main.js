@@ -126,13 +126,14 @@ async function load() {
   const [from, to] = window_();
 
   try {
-    const [summary, series, people, events] = await Promise.all([
+    const [summary, series, people, guests, events] = await Promise.all([
       api.overview(from, to),
       api.daily(from, to),
       api.users(from, to, 100),
+      api.guestInstalls(from, to, 100),
       api.eventLog(from, to, state.eventFilter || null, 200),
     ]);
-    renderBody(body, summary, series, people, events);
+    renderBody(body, summary, series, people, guests, events);
   } catch (error) {
     if (error instanceof api.NotAdminError) {
       body.innerHTML = `<p class="error">${esc(error.message)} Bu hesaba
@@ -143,7 +144,7 @@ async function load() {
   }
 }
 
-function renderBody(body, summary, series, people, events) {
+function renderBody(body, summary, series, people, guests, events) {
   const css = (name) =>
     getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -158,6 +159,7 @@ function renderBody(body, summary, series, people, events) {
       ${tile('Asistan', summary.assistant_used)}
       ${tile('Analiz', summary.analysis_used)}
       ${tile('Abonelik bildiren', summary.subscriptions_reported)}
+      ${tile('Misafir kurulum', summary.guest_installs)}
       ${tile('Misafir olayı', summary.guest_events)}
     </section>
 
@@ -199,6 +201,32 @@ function renderBody(body, summary, series, people, events) {
       </table>
       <p class="note">E-posta adresleri hiçbir sorguda getirilmez; kullanıcılar
         kullanıcı adıyla gösterilir.</p>
+    </section>
+
+    <section class="card" style="margin-bottom:24px">
+      <h2>Misafir kurulumlar (${guests.length})</h2>
+      <table>
+        <thead><tr><th>Kurulum</th><th>İlk görülme</th><th>Son görülme</th>
+          <th class="num">Açılış</th><th class="num">Başlayan</th><th class="num">Biten</th></tr></thead>
+        <tbody>${
+          guests.length
+            ? guests
+                .map(
+                  (g) => `<tr><td>${esc(g.label)}</td><td>${fmtDate(g.first_seen)}</td>
+                    <td>${fmtDate(g.last_seen)}</td><td class="num">${g.opens}</td>
+                    <td class="num">${g.games_started}</td><td class="num">${g.games_finished}</td></tr>`
+                )
+                .join('')
+            : '<tr><td colspan="6" class="empty">Kayıt yok.</td></tr>'
+        }</tbody>
+      </table>
+      <p class="note">Bir kurulum bir kişi değildir: aynı kişinin iki telefonu
+        iki satır, silip yeniden kuran bir kişi üçüncü bir satırdır. Kimlik
+        taşımaz ve 14.12.2026'dan önceki olaylarda bu id yoktur${
+          summary.guest_events_unattributed
+            ? ` — o dönemden ${summary.guest_events_unattributed} olay bu tabloda sayılmıyor`
+            : ''
+        }.</p>
     </section>
 
     <section class="card">
