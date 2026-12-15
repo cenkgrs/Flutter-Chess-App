@@ -3,13 +3,15 @@ import 'dart:async';
 
 import 'package:chess/chess.dart' as c;
 import 'package:chess_puzzle_app/backend/feature_limits.dart';
+import 'package:chess_puzzle_app/prototype/engine_strength.dart';
 import 'package:chess_puzzle_app/prototype/play_screen.dart';
 import 'package:chess_puzzle_app/prototype/stockfish_engine.dart';
 import 'package:chess_puzzle_app/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Future<EngineEvaluation> _fakeEngine(String fen, int elo) async {
+Future<EngineEvaluation> _fakeEngine(
+    String fen, EngineStrength strength) async {
   final move = c.Chess.fromFEN(fen).generate_moves().first;
   return EngineEvaluation(
       '${move.fromAlgebraic}${move.toAlgebraic}${move.promotion?.name ?? ''}',

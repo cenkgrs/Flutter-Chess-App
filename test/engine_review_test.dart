@@ -191,7 +191,15 @@ void main() {
     await tester.tap(find.text('Buradan bilgisayarla devam et'));
     await tester.pumpAndSettle();
     expect(find.text('RAKİP GÜCÜ'), findsOneWidget);
+    // The weakest rungs come first, so a new player meets them before the
+    // engine's own floor. They carry a word where a rating would be, because
+    // Stockfish has no rating to give below 1320.
+    expect(find.text('Yeni başlayan'), findsOneWidget);
+    expect(find.text('Kolay'), findsWidgets);
     // The rungs are named, not bare numbers; the rating rides along as a chip.
+    await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('elo-1320')), 120,
+        scrollable: find.byType(Scrollable).last);
     expect(find.text('Başlangıç'), findsOneWidget);
     expect(find.text('1320'), findsOneWidget);
     // The strongest rung is below the fold on a small phone; it has to be

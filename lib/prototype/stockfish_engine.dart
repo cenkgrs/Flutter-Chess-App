@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:stockfish/stockfish.dart';
 
+import 'engine_strength.dart';
+
 class EngineEvaluation {
   const EngineEvaluation(this.move, this.cp, this.mate, {this.pv = const []});
   final String? move;
@@ -19,6 +21,11 @@ class DeviceEngine {
   Stockfish? _engine;
   Future<void> _queue = Future.value();
   int minElo = 1320, maxElo = 3190;
+
+  /// Whether this engine offers `Skill Level`. Read from the handshake rather
+  /// than assumed, so a build without it can be caught instead of quietly
+  /// serving a beginner the full-strength engine.
+  bool hasSkillLevel = false;
 
   Future<void> _ready() async {
     if (_engine?.state.value == StockfishState.ready) return;
@@ -48,6 +55,10 @@ class DeviceEngine {
         minElo = int.parse(range[1]!);
         maxElo = int.parse(range[2]!);
       }
+      // The rungs below the rating floor are nothing but this option. A build
+      // of Stockfish without it would accept the setting silently and play at
+      // full strength, which is the failure we are trying to leave behind.
+      if (line.startsWith('option name Skill Level ')) hasSkillLevel = true;
       if (line == 'uciok' && !handshake.isCompleted) handshake.complete();
     });
     try {
@@ -60,8 +71,15 @@ class DeviceEngine {
     }
   }
 
+  /// [strength] weakens the engine for a game; leaving it null asks for the
+  /// engine's best move, which is what analysis and the assistant want.
+  ///
+  /// Every option is written on every search. Stockfish keeps what it was last
+  /// told, and this one engine serves the game, the assistant and the review in
+  /// turn: a `Skill Level` left behind by a beginner's game would otherwise
+  /// make the review grade moves against an engine playing badly on purpose.
   Future<EngineEvaluation> evaluate(String fen,
-      {int? elo, int milliseconds = 650}) {
+      {EngineStrength? strength, int milliseconds = 650}) {
     final result = Completer<EngineEvaluation>();
     _queue = _queue.then((_) async {
       try {
@@ -94,14 +112,22 @@ class DeviceEngine {
           }
         });
         try {
-          engine.stdin =
-              'setoption name UCI_LimitStrength value ${elo != null}';
-          if (elo != null) {
-            engine.stdin =
-                'setoption name UCI_Elo value ${elo.clamp(minElo, maxElo)}';
+          final rated = strength != null && strength.isRated;
+          engine.stdin = 'setoption name UCI_LimitStrength value $rated';
+          if (rated) {
+            engine.stdin = 'setoption name UCI_Elo value '
+                '${strength.id.clamp(minElo, maxElo)}';
           }
+          // 20 is full strength and the value to return to; anything less is
+          // the engine choosing a worse move on purpose.
+          engine.stdin =
+              'setoption name Skill Level value ${strength?.skill ?? 20}';
           engine.stdin = 'position fen $fen';
-          engine.stdin = 'go movetime $milliseconds';
+          final time = strength?.moveTime ?? milliseconds;
+          final depth = strength?.depth;
+          engine.stdin = depth == null
+              ? 'go movetime $time'
+              : 'go depth $depth movetime $time';
           try {
             result.complete(
                 await done.future.timeout(const Duration(seconds: 15)));

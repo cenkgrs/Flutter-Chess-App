@@ -881,6 +881,44 @@ const translations = <String, List<String>>{
     'Motorstärke, keine Online-Wertung.',
     'Сила движка, а не онлайн-рейтинг.'
   ],
+  'Motor güç ayarıdır; en alttaki seviyelerin derecesi yoktur.': [
+    'Engine strength. The lowest levels have no rating.',
+    'Motorstärke. Die untersten Stufen haben keine Wertung.',
+    'Сила движка. У нижних уровней нет рейтинга.'
+  ],
+  'Motor güç ayarıdır; en alttaki seviyelerin derecesi yoktur. Mevcut oyun sıfırlanır.':
+      [
+    'Engine strength. The lowest levels have no rating. The current game is reset.',
+    'Motorstärke. Die untersten Stufen haben keine Wertung. Die laufende Partie wird zurückgesetzt.',
+    'Сила движка. У нижних уровней нет рейтинга. Текущая партия сбрасывается.'
+  ],
+  // The rungs below Stockfish's rating floor. A word stands where a number
+  // would be, so no language promises a rating we have not measured.
+  'Kolay': ['Easy', 'Leicht', 'Лёгкий'],
+  'Yeni başlayan': ['Just starting', 'Blutiger Anfänger', 'Новичок'],
+  'Öğrenen': ['Learning', 'Lernend', 'Обучающийся'],
+  'Heveskâr': ['Keen', 'Eifrig', 'Увлечённый'],
+  'Amatör': ['Amateur', 'Amateur', 'Любитель'],
+  'Bedava taşı alır, tuzağı görmez': [
+    'Takes a free piece, misses a trap',
+    'Nimmt eine freie Figur, übersieht die Falle',
+    'Возьмёт фигуру даром, ловушку не заметит'
+  ],
+  'Tek hamlelik tehditleri görür': [
+    'Sees threats one move away',
+    'Sieht Drohungen in einem Zug',
+    'Видит угрозы на один ход'
+  ],
+  'Basit taktikleri kaçırmaz': [
+    'Does not miss simple tactics',
+    'Übersieht einfache Taktik nicht',
+    'Не упустит простую тактику'
+  ],
+  'Motorun en düşük derecesi': [
+    "The engine's lowest rating",
+    'Die niedrigste Wertung der Engine',
+    'Самый низкий рейтинг движка'
+  ],
   'Vazgeç': ['Cancel', 'Abbrechen', 'Отмена'],
   'İptal': ['Cancel', 'Abbrechen', 'Отмена'],
   'Kapat': ['Close', 'Schließen', 'Закрыть'],

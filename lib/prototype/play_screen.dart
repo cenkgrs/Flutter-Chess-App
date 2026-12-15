@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'engine.dart';
 import 'stockfish_engine.dart';
+import 'engine_strength.dart';
 import '../screens/profile_screen.dart';
 import '../widgets/board_annotations.dart';
 import '../widgets/board_surface.dart';
@@ -33,7 +34,8 @@ class PlayScreen extends StatefulWidget {
       this.initialFen,
       this.initialElo = 1500,
       this.evaluate});
-  final Future<EngineEvaluation> Function(String fen, int elo)? evaluate;
+  final Future<EngineEvaluation> Function(String fen, EngineStrength strength)?
+      evaluate;
   final bool assistantMode;
 
   /// Injected by tests in place of the Supabase allowance calls.
@@ -146,6 +148,7 @@ class _PlayScreenState extends State<PlayScreen> {
     AnalyticsService.instance.log(AnalyticsEvent.gameStarted, metadata: {
       'mode': widget.assistantMode ? 'assistant' : 'offline',
       'elo': widget.initialElo,
+      'level': strengthFor(widget.initialElo).name,
     });
   }
 
@@ -294,8 +297,9 @@ class _PlayScreenState extends State<PlayScreen> {
       await Future<void>.delayed(const Duration(milliseconds: 250));
       if (!mounted || ticket != generation) return;
       final evaluation = widget.evaluate != null
-          ? await widget.evaluate!(game.fen, engineElo)
-          : await DeviceEngine.instance.evaluate(game.fen, elo: engineElo);
+          ? await widget.evaluate!(game.fen, strengthFor(engineElo))
+          : await DeviceEngine.instance
+              .evaluate(game.fen, strength: strengthFor(engineElo));
       final move = evaluation.move;
       if (!mounted || ticket != generation) return;
       var moved = false;
@@ -394,17 +398,15 @@ class _PlayScreenState extends State<PlayScreen> {
                         DropdownButton<int>(
                             isExpanded: true,
                             value: nextDifficulty,
-                            items: const [
-                              1320,
-                              1500,
-                              1800,
-                              2100,
-                              2400,
-                              2800,
-                              3190
-                            ]
-                                .map((d) => DropdownMenuItem(
-                                    value: d, child: LText('Stockfish · $d')))
+                            // The rungs below Stockfish's floor have no rating
+                            // to print, so every row is named instead and the
+                            // rated ones carry their number alongside.
+                            items: engineStrengths
+                                .map((s) => DropdownMenuItem(
+                                    value: s.id,
+                                    child: LText(s.isRated
+                                        ? '${s.name} · ${s.id}'
+                                        : s.name)))
                                 .toList(),
                             onChanged: (d) =>
                                 update(() => nextDifficulty = d!)),
@@ -424,7 +426,7 @@ class _PlayScreenState extends State<PlayScreen> {
                             onChanged: (v) => update(() => nextColor = v!)),
                         const SizedBox(height: 12),
                         const LText(
-                            'Stockfish güç ayarıdır; online rating ile eşdeğer değildir. Mevcut oyun sıfırlanır.',
+                            'Motor güç ayarıdır; en alttaki seviyelerin derecesi yoktur. Mevcut oyun sıfırlanır.',
                             style: TextStyle(fontSize: 12)),
                       ]),
                   actions: [
@@ -464,6 +466,7 @@ class _PlayScreenState extends State<PlayScreen> {
     AnalyticsService.instance.log(AnalyticsEvent.gameStarted, metadata: {
       'mode': widget.assistantMode ? 'assistant' : 'offline',
       'elo': engineElo,
+      'level': strengthFor(engineElo).name,
       'restart': true,
     });
     await ai();
@@ -726,8 +729,10 @@ class _PlayScreenState extends State<PlayScreen> {
       // the strength limit: its job is the best move, not a fair one. One
       // search answers the whole balloon — the move and the line after it.
       final advice = await ChessEngine().explain(game, line: (fen) async {
+        // The advice is the best line in the position, not a move the
+        // weakened opponent would make, so no strength is passed.
         final evaluation = widget.evaluate != null
-            ? await widget.evaluate!(fen, 0)
+            ? await widget.evaluate!(fen, strengthFor(3190))
             : await DeviceEngine.instance.evaluate(fen, milliseconds: 700);
         return evaluation.pv.isNotEmpty
             ? evaluation.pv
@@ -1307,22 +1312,6 @@ class _MoveArrowPainter extends CustomPainter {
 }
 
 /// One rung of the engine's strength, named for what it plays like.
-class _Strength {
-  const _Strength(this.elo, this.name, this.description);
-  final int elo;
-  final String name, description;
-}
-
-const _strengths = [
-  _Strength(1320, 'Başlangıç', 'Taşları yeni öğrenenler için'),
-  _Strength(1500, 'Acemi', 'Basit taktikleri görür'),
-  _Strength(1800, 'Kulüp oyuncusu', 'Açılışları bilir, hatayı affetmez'),
-  _Strength(2100, 'Usta adayı', 'Planlı oynar, baskı kurar'),
-  _Strength(2400, 'Usta', 'Küçük hataları cezalandırır'),
-  _Strength(2800, 'Büyükusta', 'Neredeyse kusursuz'),
-  _Strength(3190, 'Sınırsız', 'Motorun tam gücü'),
-];
-
 /// The strength rungs, as rows. Shared by the standalone sheet and the step
 /// inside the home menu's play sheet, so both offer the same choice.
 class StrengthOptions extends StatelessWidget {
@@ -1333,22 +1322,22 @@ class StrengthOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView.separated(
         shrinkWrap: true,
-        itemCount: _strengths.length,
+        itemCount: engineStrengths.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (_, index) {
-          final strength = _strengths[index];
+          final strength = engineStrengths[index];
           return RokSheetRow(
-            key: ValueKey('elo-${strength.elo}'),
+            key: ValueKey('elo-${strength.id}'),
             title: strength.name,
             subtitle: strength.description,
-            onTap: () => onPick(strength.elo),
+            onTap: () => onPick(strength.id),
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
               decoration: BoxDecoration(
                 color: const Color(0xffd9b77e),
                 borderRadius: BorderRadius.circular(99),
               ),
-              child: Text('${strength.elo}',
+              child: Text(strengthBadge(strength),
                   style: const TextStyle(
                       color: Color(0xff241a12),
                       fontSize: 13,
@@ -1359,7 +1348,8 @@ class StrengthOptions extends StatelessWidget {
       );
 }
 
-const strengthNote = 'Motor güç ayarıdır; online rating ile eşdeğer değildir.';
+const strengthNote =
+    'Motor güç ayarıdır; en alttaki seviyelerin derecesi yoktur.';
 
 class _StrengthSheet extends StatelessWidget {
   const _StrengthSheet();
