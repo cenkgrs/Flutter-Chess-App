@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:math';
+
 import 'package:stockfish/stockfish.dart';
 
 import 'engine_strength.dart';
@@ -22,10 +24,10 @@ class DeviceEngine {
   Future<void> _queue = Future.value();
   int minElo = 1320, maxElo = 3190;
 
-  /// Whether this engine offers `Skill Level`. Read from the handshake rather
-  /// than assumed, so a build without it can be caught instead of quietly
-  /// serving a beginner the full-strength engine.
-  bool hasSkillLevel = false;
+  /// Whether this engine offers `MultiPV`. Read from the handshake rather than
+  /// assumed, so a build without it can be caught instead of quietly serving a
+  /// beginner the full-strength engine.
+  bool hasMultiPv = false;
 
   Future<void> _ready() async {
     if (_engine?.state.value == StockfishState.ready) return;
@@ -55,10 +57,10 @@ class DeviceEngine {
         minElo = int.parse(range[1]!);
         maxElo = int.parse(range[2]!);
       }
-      // The rungs below the rating floor are nothing but this option. A build
-      // of Stockfish without it would accept the setting silently and play at
-      // full strength, which is the failure we are trying to leave behind.
-      if (line.startsWith('option name Skill Level ')) hasSkillLevel = true;
+      // The rungs below the rating floor are nothing but this option: without
+      // it the engine reports one move instead of a ranking, every rung takes
+      // that one move, and a beginner silently faces the full-strength engine.
+      if (line.startsWith('option name MultiPV ')) hasMultiPv = true;
       if (line == 'uciok' && !handshake.isCompleted) handshake.complete();
     });
     try {
@@ -88,6 +90,11 @@ class DeviceEngine {
         final done = Completer<EngineEvaluation>();
         int? cp, mate;
         var pv = const <String>[];
+        // Rank to line, for a search that was asked for more than one. The
+        // engine reports each rank repeatedly as it deepens, so later lines
+        // replace earlier ones and what is left at `bestmove` is the final
+        // ordering.
+        final ranked = <int, _Ranked>{};
         final sub = engine.stdout.listen((line) {
           final score = RegExp(r' score (cp|mate) (-?\d+)').firstMatch(line);
           if (score != null && !line.contains('bound')) {
@@ -98,11 +105,20 @@ class DeviceEngine {
           if (variation != null && !line.contains('bound')) {
             pv = variation[1]!.trim().split(' ');
           }
+          final rank = RegExp(r' multipv (\d+) ').firstMatch(line);
+          if (rank != null && variation != null && !line.contains('bound')) {
+            ranked[int.parse(rank[1]!)] =
+                _Ranked(variation[1]!.trim().split(' '), cp, mate);
+          }
           if (line.startsWith('bestmove ') && !done.isCompleted) {
-            final move = line.split(' ')[1];
+            final best = line.split(' ')[1];
+            final choice = _choose(ranked, strength);
+            final move = choice?.pv.first ?? best;
             done.complete(EngineEvaluation(
-                move == '(none)' || move == '0000' ? null : move, cp, mate,
-                pv: pv));
+                move == '(none)' || move == '0000' ? null : move,
+                choice?.cp ?? cp,
+                choice?.mate ?? mate,
+                pv: choice?.pv ?? pv));
           }
         }, onError: (Object e) {
           if (!done.isCompleted) done.completeError(e);
@@ -118,10 +134,12 @@ class DeviceEngine {
             engine.stdin = 'setoption name UCI_Elo value '
                 '${strength.id.clamp(minElo, maxElo)}';
           }
-          // 20 is full strength and the value to return to; anything less is
-          // the engine choosing a worse move on purpose.
+          // The engine ranks at full strength even for a beginner's game: a
+          // badly ranked list would make the chosen move random instead of
+          // merely weak. The weakening is in which rank we take, below.
+          engine.stdin = 'setoption name Skill Level value 20';
           engine.stdin =
-              'setoption name Skill Level value ${strength?.skill ?? 20}';
+              'setoption name MultiPV value ${strength?.choices ?? 1}';
           engine.stdin = 'position fen $fen';
           final time = strength?.moveTime ?? milliseconds;
           final depth = strength?.depth;
@@ -155,3 +173,31 @@ String moveQuality(int loss, {required bool best}) {
   if (loss <= 250) return 'Hata';
   return 'Büyük hata';
 }
+
+
+class _Ranked {
+  const _Ranked(this.pv, this.cp, this.mate);
+  final List<String> pv;
+  final int? cp, mate;
+}
+
+/// Picks which of the ranked moves to play, or null to take the engine's own
+/// best move.
+///
+/// The range is clamped to what the position offers: in a position with three
+/// legal moves, a rung that wanted the eighth best takes the third. That is
+/// the weakest it can be, which is the intent.
+_Ranked? _choose(Map<int, _Ranked> ranked, EngineStrength? strength) {
+  if (strength == null || strength.choices == null || ranked.isEmpty) {
+    return null;
+  }
+  final available = ranked.keys.reduce(max);
+  final best = (strength.bestRank ?? 1).clamp(1, available);
+  final worst = (strength.worstRank ?? best).clamp(best, available);
+  final rank = best + _random.nextInt(worst - best + 1);
+  return ranked[rank] ?? ranked[available];
+}
+
+/// Shared so a game is not the same game twice. Not seeded: a beginner facing
+/// the identical reply every time would learn the script rather than chess.
+final _random = Random();
