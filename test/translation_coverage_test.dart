@@ -77,7 +77,11 @@ void main() {
               RegExp("(?:title|subtitle|note|label|tooltip|hintText|labelText|"
                       "message|text)\\s*:\\s*'${RegExp.escape(raw)}'")
                   .hasMatch(line);
-          if (!text.contains(' ') && !shown) continue;
+          // Also a line that hands a literal to the translator some other
+          // way, such as `LText(last ? 'Başla' : 'Devam')`.
+          final translated =
+              RegExp(r'LText\(|tr\(context|Heading\(').hasMatch(line);
+          if (!text.contains(' ') && !shown && !translated) continue;
           if (_covered(text)) continue;
           missing.add(text);
         }

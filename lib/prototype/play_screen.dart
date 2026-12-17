@@ -1337,7 +1337,7 @@ class StrengthOptions extends StatelessWidget {
                 color: const Color(0xffd9b77e),
                 borderRadius: BorderRadius.circular(99),
               ),
-              child: Text(strengthBadge(strength),
+              child: LText(strengthBadge(strength),
                   style: const TextStyle(
                       color: Color(0xff241a12),
                       fontSize: 13,

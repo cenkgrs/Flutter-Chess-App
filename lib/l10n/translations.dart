@@ -895,6 +895,10 @@ const translations = <String, List<String>>{
   // The rungs below Stockfish's rating floor. A word stands where a number
   // would be, so no language promises a rating we have not measured.
   'Kolay': ['Easy', 'Leicht', 'Лёгкий'],
+  'Devam': ['Continue', 'Weiter', 'Далее'],
+  'UYGULAMA': ['APP', 'APP', 'ПРИЛОЖЕНИЕ'],
+  'HAKKINDA': ['ABOUT', 'ÜBER', 'О ПРИЛОЖЕНИИ'],
+  'Başla': ['Start', 'Los geht’s', 'Начать'],
   'Yeni başlayan': ['Just starting', 'Blutiger Anfänger', 'Новичок'],
   'Öğrenen': ['Learning', 'Lernend', 'Обучающийся'],
   'Heveskâr': ['Keen', 'Eifrig', 'Увлечённый'],
