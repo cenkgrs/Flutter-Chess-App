@@ -1,4 +1,4 @@
-# 1.1 — What's New metni
+# Sürüm notları
 
 8 Aralık 2026'da App Store Connect'e girilen sürüm notu. Diğer bütün mağaza
 alanları (açıklama, anahtar kelimeler, App Review notu) `app_store_submission.md`
@@ -75,3 +75,41 @@ dört tahta ve dört taş seti.
   kadar zorunlu değil, gönderimi engellemiyor.
 - Xcode 26.2 SDK ile yüklemede uyarı çıkıyor: Nisan 2027'den sonra iOS 27 SDK
   zorunlu olacak. O tarihe kadar sorun değil.
+
+---
+
+## 1.2 — What's New
+
+**English (U.S.):**
+
+```
+FOUR NEW LEVELS FOR BEGINNERS
+Stockfish does not go below 1320, and 1320 is no beginner — it plays sound
+chess and beats a new player every time. The four levels now below it work
+differently: the engine ranks its best moves and then plays one from further
+down the list, so the move is a real move that happens to be bad. They carry
+no rating, because they are not rated.
+```
+
+**Türkçe:**
+
+```
+YENİ BAŞLAYANLAR İÇİN DÖRT SEVİYE
+Stockfish 1320'nin altına inmiyor ve 1320 bir başlangıç seviyesi değil —
+sağlam oynuyor ve yeni bir oyuncuyu her seferinde yeniyor. Artık onun altında
+duran dört seviye farklı çalışıyor: motor en iyi hamleleri sıralıyor, sonra
+listenin altından birini oynuyor. Yani oynadığı hamle gerçek bir hamle,
+sadece kötü bir hamle. Bu seviyelerin derecesi yok, çünkü derecelendirilmiş
+değiller.
+```
+
+### Nereden çıktı
+
+14.12.2026'da bir kullanıcı 1800'den 1500'e, oradan 1320'ye indi ve en altta
+üst üste yedi oyun kaybetti; biri 112 hamle sürdü. Kayıt olmadan çıktı.
+Analitikteki bu tek oturum, "Başlangıç" etiketinin tutamadığı bir söz
+verdiğini gösterdi.
+
+İlk denenen çözüm sığ aramaydı ve işe yaramadı: Stockfish bir plilik aramada
+bile taş alışverişlerini sonuna kadar hesapladığı için taş bırakmıyor.
+Telefonda oynanınca fark edildi, testlerle değil.
