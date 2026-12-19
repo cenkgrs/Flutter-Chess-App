@@ -6,6 +6,22 @@ const rokBone = Color(0xfff3eee7);
 const rokGraphite = Color(0xff202120);
 
 /// Match results use a dedicated, full-width action layout, not a generic alert.
+/// The way from a finished game into its analysis. It is the one gold button
+/// on a result dialog: as a plain line of text between two others it was
+/// passed over after every one of seventy games.
+class ShowMistakesButton extends StatelessWidget {
+  const ShowMistakesButton({super.key, required this.onPressed});
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+      style: FilledButton.styleFrom(
+          backgroundColor: const Color(0xffe2b75f),
+          foregroundColor: const Color(0xff241a12)),
+      onPressed: onPressed,
+      icon: const Icon(Icons.insights_rounded),
+      label: const LText('Hatalarımı göster'));
+}
+
 class RokResultDialog extends StatelessWidget {
   const RokResultDialog(
       {super.key,

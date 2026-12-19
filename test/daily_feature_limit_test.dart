@@ -235,6 +235,47 @@ void main() {
         reason: 're-running the same game charged again');
   });
 
+  testWidgets('a review opened to analyze starts without another tap',
+      (tester) async {
+    _phone(tester);
+    final limits = _Limits(allow: true);
+    var evaluated = 0;
+    await tester.pumpWidget(MaterialApp(
+        home: GameReviewScreen(
+            game: const {},
+            analyze: true,
+            localMoves: _moves(),
+            limits: limits,
+            evaluate: (fen) async {
+              evaluated++;
+              return const EngineEvaluation(null, 0, null);
+            })));
+    await tester.pumpAndSettle();
+    expect(limits.claims, ['game_analysis']);
+    expect(evaluated, _moves().length + 1);
+  });
+
+  testWidgets('a spent allowance is explained, and the board stays usable',
+      (tester) async {
+    _phone(tester);
+    final limits = _Limits(allow: false);
+    await tester.pumpWidget(MaterialApp(
+        home: GameReviewScreen(
+            game: const {},
+            analyze: true,
+            localMoves: _moves(),
+            limits: limits,
+            evaluate: (fen) async => throw StateError('no allowance'))));
+    await tester.pumpAndSettle();
+    expect(find.text('Bugünlük analiz hakkın doldu'), findsOneWidget);
+    await tester.tap(find.text('Tamam'));
+    await tester.pumpAndSettle();
+    expect(limits.claims, ['game_analysis']);
+    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.pump();
+    expect(find.text('1 / ${_moves().length}'), findsOneWidget);
+  });
+
   testWidgets('a move during a pending claim does not spend a second use',
       (tester) async {
     _phone(tester);

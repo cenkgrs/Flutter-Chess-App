@@ -992,6 +992,7 @@ const translations = <String, List<String>>{
   'Menüye dön': ['Back to menu', 'Zum Menü', 'В меню'],
   'Tahtaya dön': ['Back to board', 'Zum Brett', 'К доске'],
   'Tahtayı incele': ['Review board', 'Brett ansehen', 'Просмотреть доску'],
+  'Hatalarımı göster': ['Show my mistakes', 'Meine Fehler zeigen', 'Показать мои ошибки'],
   'Motor analizi': ['Engine analysis', 'Motoranalyse', 'Анализ движком'],
   'Maç inceleme': ['Game review', 'Partieanalyse', 'Анализ партии'],
   'Başlangıç konumu': [

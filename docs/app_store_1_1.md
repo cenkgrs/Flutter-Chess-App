@@ -113,3 +113,50 @@ verdiğini gösterdi.
 İlk denenen çözüm sığ aramaydı ve işe yaramadı: Stockfish bir plilik aramada
 bile taş alışverişlerini sonuna kadar hesapladığı için taş bırakmıyor.
 Telefonda oynanınca fark edildi, testlerle değil.
+
+---
+
+## 1.3 — What's New
+
+**English (U.S.):**
+
+```
+SEE WHERE IT WENT WRONG
+After a loss or a draw, one tap now shows your mistakes. The engine goes
+through the game straight away and marks your best moves, your inaccuracies
+and your blunders. The first analysis of the day is free.
+
+ALSO
+A few words that were still in Turkish, on the welcome screen, in settings
+and next to the easy levels, now follow your language.
+If the computer does not answer, the board now says so and lets you retry.
+```
+
+**Türkçe:**
+
+```
+NEREDE HATA YAPTIĞINI GÖR
+Kaybettiğin ya da berabere kaldığın oyundan sonra tek dokunuşla hatalarını
+gör. Motor oyunu hemen baştan sona inceliyor; en iyi hamlelerini,
+isabetsizliklerini ve büyük hatalarını işaretliyor. Günün ilk analizi
+ücretsiz.
+
+AYRICA
+Karşılama ekranında, ayarlarda ve kolay seviyelerin yanında başka dillerde
+de Türkçe kalan birkaç kelime düzeltildi.
+Bilgisayar cevap vermezse tahta artık bunu söylüyor ve tekrar denemeni
+sağlıyor.
+```
+
+Mağaza görselleri de bu sürümle değişiyor: `store/marketing/01`–`05`,
+İngilizce (U.S.) altında iPhone 6.9" alanına, bu sırayla.
+
+### Nereden çıktı
+
+13–19.12.2026 arasında 70 oyun bitti, hiç analiz yapılmadı. Oyun sonundaki
+"Motor analizi" iki satırın arasında düz bir yazıydı ve basınca analiz
+başlamıyordu: açılan ekranda aynı isimli düğmeye bir daha basmak gerekiyordu.
+İlk dokunuş kaydedilmediği için kaç kişinin orada vazgeçtiği bilinmiyor.
+
+Aynı hafta biten oyunların dikkat çeken bir kısmı berabereydi. `game_finished`
+artık sebebi (`reason`) ve patı kimin yaptığını (`by`) da yazıyor.

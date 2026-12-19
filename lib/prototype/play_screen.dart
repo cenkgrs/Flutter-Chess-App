@@ -167,6 +167,7 @@ class _PlayScreenState extends State<PlayScreen> {
                   ? 'loss'
                   : 'draw',
       'moves': game.history.length,
+      if (!resigned && !game.in_checkmate) ...drawDetail,
     });
     if (won) {
       GameSounds.instance.playVictory();
@@ -184,18 +185,26 @@ class _PlayScreenState extends State<PlayScreen> {
                 : 'Berabere'),
         content: LText(status),
         actions: [
+          if (!won && game.history.isNotEmpty) ...[
+            ShowMistakesButton(onPressed: () {
+              Navigator.pop(dialogContext);
+              openAnalysis(analyze: true);
+            }),
+            const SizedBox(height: 6),
+          ],
           TextButton(
               onPressed: () => shareResult(won),
               child: const LText('Maçı paylaş')),
           TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: const LText('Tahtayı incele')),
-          TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                openAnalysis();
-              },
-              child: const LText('Motor analizi')),
+          if (won)
+            TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  openAnalysis(analyze: true);
+                },
+                child: const LText('Motor analizi')),
           FilledButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
@@ -229,7 +238,7 @@ class _PlayScreenState extends State<PlayScreen> {
     );
   }
 
-  void openAnalysis() {
+  void openAnalysis({bool analyze = false}) {
     final replay =
         startingFen == null ? c.Chess() : c.Chess.fromFEN(startingFen!);
     final moves = <Map<String, dynamic>>[];
@@ -251,12 +260,28 @@ class _PlayScreenState extends State<PlayScreen> {
                   playerColor: human,
                   localMoves: moves,
                   initialFen: startingFen,
+                  analyze: analyze,
                 )));
   }
 
   // maybePop would be caught by this screen's own PopScope; leaving on
   // purpose should not have to answer the guard meant for stray swipes.
   void leaveCompletedGame() => Navigator.of(context).pop();
+
+  /// Why a drawn game was drawn, for analytics. A stalemate also says who gave
+  /// it: a player who keeps stalemating the computer is winning and cannot
+  /// finish, which is a different problem from holding on for a draw.
+  Map<String, dynamic> get drawDetail {
+    if (game.in_stalemate) {
+      return {
+        'reason': 'stalemate',
+        'by': game.turn == human ? 'computer' : 'player',
+      };
+    }
+    if (game.insufficient_material) return {'reason': 'material'};
+    if (game.in_threefold_repetition) return {'reason': 'repetition'};
+    return {'reason': 'fifty_moves'};
+  }
 
   String get status {
     if (error != null) return error!;
@@ -590,6 +615,8 @@ class _PlayScreenState extends State<PlayScreen> {
                               style: const TextStyle(
                                   color: Color(0xfff3eee7),
                                   fontWeight: FontWeight.bold))
+                          : error != null
+                              ? _RetryIndicator(message: error!, onRetry: ai)
                           : premove != null
                               ? PremoveIndicator(
                                   move: premove!,
@@ -1121,7 +1148,7 @@ class _PlayScreenState extends State<PlayScreen> {
                     enabled: notation.isNotEmpty,
                     onPressed: () {
                       Navigator.pop(sheetContext);
-                      openAnalysis();
+                      openAnalysis(analyze: true);
                     },
                   )
                 : _ReviewAction(
@@ -1145,6 +1172,31 @@ class _PlayScreenState extends State<PlayScreen> {
           const SnackBar(content: LText('PGN panoya kopyalandı')));
     }
   }
+}
+
+/// The engine did not answer. Without this the board just sits there: it is
+/// the computer's turn, nothing is thinking, and nothing says so.
+class _RetryIndicator extends StatelessWidget {
+  const _RetryIndicator({required this.message, required this.onRetry});
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: TextButton.icon(
+          key: const ValueKey('engine-retry'),
+          style: TextButton.styleFrom(
+              backgroundColor: const Color(0xff684221),
+              foregroundColor: const Color(0xffffe2a9),
+              side: const BorderSide(color: Color(0xffd8aa5c)),
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 17)),
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: LText(message),
+        ),
+      );
 }
 
 class _TurnIndicator extends StatelessWidget {

@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:chess/chess.dart' as c;
+import 'package:chess_puzzle_app/widgets/rok_style.dart';
 import 'package:chess_puzzle_app/prototype/engine_strength.dart';
 import 'package:chess_puzzle_app/prototype/play_screen.dart';
 import 'package:chess_puzzle_app/prototype/stockfish_engine.dart';
@@ -116,6 +118,92 @@ void main() {
     expect(find.text('Menüye dön'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('A silent engine offers a retry, over a queued premove',
+      (tester) async {
+    usePhoneViewport(tester);
+    var calls = 0;
+    await tester.pumpWidget(MaterialApp(
+        home: PlayScreen(evaluate: (fen, strength) async {
+      if (++calls == 1) throw TimeoutException('engine');
+      return const EngineEvaluation('e7e5', 0, null);
+    })));
+    await tester.pump();
+    await move(tester, 'e2', 'e4');
+    await move(tester, 'g1', 'f3');
+    await tester.pump(const Duration(milliseconds: 300));
+    final dynamic state = tester.state(find.byType(PlayScreen));
+    expect(state.premove, isNotNull);
+    expect(find.text('Hamle hesaplanamadı. Tekrar deneyin.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('engine-retry')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('engine-retry')), findsNothing);
+    expect(state.game.get('e5'), isNotNull);
+    // The move queued before the failure is still played.
+    expect(state.game.get('f3')?.type, c.PieceType.KNIGHT);
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('A loss offers the mistakes and a win does not', (tester) async {
+    usePhoneViewport(tester);
+    await tester.pumpWidget(playApp());
+    await move(tester, 'e2', 'e4');
+    final dynamic state = tester.state(find.byType(PlayScreen));
+    final human = state.human;
+    for (final lost in [true, false]) {
+      // Fool's mate: the side to move has been mated.
+      final mated = c.Chess();
+      for (final san in ['f3', 'e5', 'g4', 'Qh4#']) {
+        mated.move(san);
+      }
+      expect(mated.in_checkmate, isTrue);
+      state.game = mated;
+      state.human = lost ? c.Color.WHITE : c.Color.BLACK;
+      state.resultShown = false;
+      state.announceResult();
+      await tester.pumpAndSettle();
+      expect(find.text('Hatalarımı göster'),
+          lost ? findsOneWidget : findsNothing);
+      expect(find.text('Motor analizi'), lost ? findsNothing : findsOneWidget);
+      // The board behind offers the same way out once a result was dismissed.
+      expect(
+          find.descendant(
+              of: find.byType(RokResultDialog),
+              matching: find.text('Menüye dön')),
+          findsOneWidget);
+      await tester.tap(find.text('Tahtayı incele'));
+      await tester.pumpAndSettle();
+    }
+    state.human = human;
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('A drawn game says why it was drawn', (tester) async {
+    usePhoneViewport(tester);
+    await tester.pumpWidget(playApp());
+    final dynamic state = tester.state(find.byType(PlayScreen));
+    state.human = c.Color.WHITE;
+    // Black to move, no move, not in check: White gave the stalemate.
+    state.game = c.Chess.fromFEN('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1');
+    expect(state.drawDetail, {'reason': 'stalemate', 'by': 'player'});
+    state.human = c.Color.BLACK;
+    expect(state.drawDetail, {'reason': 'stalemate', 'by': 'computer'});
+    state.game = c.Chess.fromFEN('7k/8/6K1/8/8/8/8/8 w - - 0 1');
+    expect(state.drawDetail, {'reason': 'material'});
+    final repeated = c.Chess();
+    for (var i = 0; i < 2; i++) {
+      for (final san in ['Nf3', 'Nf6', 'Ng1', 'Ng8']) {
+        repeated.move(san);
+      }
+    }
+    state.game = repeated;
+    expect(state.drawDetail, {'reason': 'repetition'});
+    state.game = c.Chess.fromFEN('7k/8/6K1/8/8/8/8/R7 w - - 100 90');
+    expect(state.drawDetail, {'reason': 'fifty_moves'});
+  });
+
   testWidgets('Finished game trades resign for analysis in the sheet',
       (tester) async {
     usePhoneViewport(tester);

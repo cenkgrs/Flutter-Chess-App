@@ -242,6 +242,13 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
         content:
             reason.isEmpty ? null : LText(reason, textAlign: TextAlign.center),
         actions: [
+          if (_missed(outcome) && (row['ply'] as num? ?? 0) > 0) ...[
+            ShowMistakesButton(onPressed: () {
+              Navigator.pop(dialogContext);
+              _openAnalysis(row);
+            }),
+            const SizedBox(height: 6),
+          ],
           TextButton(
             onPressed: () => _shareResult(row, outcome, reason),
             child: const LText('Maçı paylaş'),
@@ -250,15 +257,13 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
             onPressed: () => Navigator.pop(dialogContext),
             child: const LText('Tahtaya dön'),
           ),
-          TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => GameReviewScreen(game: row)));
-              },
-              child: const LText('Motor analizi')),
+          if (!_missed(outcome))
+            TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  _openAnalysis(row);
+                },
+                child: const LText('Motor analizi')),
           FilledButton(
             onPressed: () {
               Navigator.pop(dialogContext);
@@ -270,6 +275,14 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
       ),
     );
   }
+
+  bool _missed(PlayerGameOutcome? outcome) =>
+      outcome == PlayerGameOutcome.loss || outcome == PlayerGameOutcome.draw;
+
+  void _openAnalysis(Map<String, dynamic> row) => Navigator.push(
+      context,
+      MaterialPageRoute(
+          builder: (_) => GameReviewScreen(game: row, analyze: true)));
 
   ({int white, int black}) get _clocks {
     final row = _row;

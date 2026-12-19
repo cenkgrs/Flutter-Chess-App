@@ -31,6 +31,12 @@ class DeviceEngine {
 
   Future<void> _ready() async {
     if (_engine?.state.value == StockfishState.ready) return;
+    // An engine that stopped never starts again. Holding on to it would fail
+    // every later move until the app is closed.
+    if (const [StockfishState.error, StockfishState.disposed]
+        .contains(_engine?.state.value)) {
+      _engine = null;
+    }
     final engine = _engine ??= Stockfish();
     final ready = Completer<void>();
     void changed() {

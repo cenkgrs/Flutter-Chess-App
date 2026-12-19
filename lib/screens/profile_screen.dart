@@ -354,8 +354,13 @@ class GameReviewScreen extends StatefulWidget {
       this.initialFen,
       this.playerColor,
       this.evaluate,
-      this.limits});
+      this.limits,
+      this.analyze = false});
   final Future<EngineEvaluation> Function(String fen)? evaluate;
+
+  /// Start the engine as soon as the moves are in. For a caller whose button
+  /// already said so: asking for a second tap here reads as nothing happening.
+  final bool analyze;
 
   /// Injected by tests in place of the Supabase allowance calls.
   final DailyFeatureLimits? limits;
@@ -420,6 +425,11 @@ class _GameReviewScreenState extends State<GameReviewScreen> {
           _moves = moves;
           _error = null;
         });
+        if (widget.analyze && moves.isNotEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _analyze();
+          });
+        }
       }
     } catch (_) {
       if (mounted) setState(() => _error = 'Maç yüklenemedi. Tekrar dene.');
