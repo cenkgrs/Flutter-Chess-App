@@ -375,6 +375,9 @@ class GameReviewScreen extends StatefulWidget {
 class _GameReviewScreenState extends State<GameReviewScreen> {
   /// Whether this screen has already spent a daily analysis use.
   bool _analysisClaimed = false;
+
+  /// The whole game has been read. Running it again would only say the same.
+  bool _analyzed = false;
   bool _claimingAnalysis = false;
   List<Map<String, dynamic>>? _moves;
   int _index = 0;
@@ -537,6 +540,7 @@ class _GameReviewScreenState extends State<GameReviewScreen> {
         });
         before = after;
       }
+      setState(() => _analyzed = true);
     } catch (error, stack) {
       // The user gets one calm sentence; a test build gets the reason, since
       // engine timeouts and broken move history fail identically on screen.
@@ -681,7 +685,8 @@ class _GameReviewScreenState extends State<GameReviewScreen> {
                               alignment: WrapAlignment.center,
                               spacing: 8,
                               children: [
-                                FilledButton.icon(
+                                if (!_analyzed)
+                                  FilledButton.icon(
                                     onPressed: _claimingAnalysis ||
                                             _analyzing ||
                                             _moves!.isEmpty

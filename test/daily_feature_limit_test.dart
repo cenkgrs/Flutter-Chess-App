@@ -229,10 +229,37 @@ void main() {
     expect(limits.claims, ['game_analysis']);
     expect(evaluated, greaterThan(0));
 
+    expect(find.text('Motor analizi'), findsNothing,
+        reason: 'a finished analysis offered to run again');
+    expect(find.text('Buradan bilgisayarla devam et'), findsOneWidget);
+  });
+
+  testWidgets('a broken-off analysis can be retried without a second charge',
+      (tester) async {
+    _phone(tester);
+    final limits = _Limits(allow: true);
+    var evaluated = 0;
+    await tester.pumpWidget(MaterialApp(
+        home: GameReviewScreen(
+            game: const {},
+            analyze: true,
+            localMoves: _moves(),
+            limits: limits,
+            evaluate: (fen) async {
+              if (++evaluated == 2) throw TimeoutException('engine');
+              return const EngineEvaluation(null, 0, null);
+            })));
+    await tester.pumpAndSettle();
+    expect(find.text('Analiz tamamlanamadı. Tekrar deneyebilirsin.'),
+        findsOneWidget);
+
     await tester.tap(find.text('Motor analizi'));
     await tester.pumpAndSettle();
     expect(limits.claims, ['game_analysis'],
-        reason: 're-running the same game charged again');
+        reason: 'retrying the same game charged again');
+    expect(find.text('Motor analizi'), findsNothing);
+    expect(find.text('Analiz tamamlanamadı. Tekrar deneyebilirsin.'),
+        findsNothing);
   });
 
   testWidgets('a review opened to analyze starts without another tap',
