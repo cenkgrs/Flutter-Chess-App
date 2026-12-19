@@ -23,6 +23,20 @@ values ('<admin-kullanıcının-auth-uuid-si>');
 Yetkisi olmayan bir hesapla girilirse panel veri göstermez; veritabanı
 `admin required` döndürür.
 
+### Çift tıkla aç
+
+Proje kökündeki `panel.command` paneli http://127.0.0.1:5180 adresinde başlatıp
+tarayıcıda açar. Adres hep aynı olduğu için tarayıcı oturumu hatırlar. Açılan
+Terminal penceresi kapanınca panel de kapanır.
+
+### Panelsiz özet
+
+`tools/usage.py` bugünün özetini terminale yazar (`yesterday`, `7`, `--log`).
+Giriş istemez: Mac'in Anahtar Zinciri'ndeki, yalnızca `analytics_report`
+fonksiyonunu okuyabilen bir anahtar kullanır. Veritabanında anahtarın sadece
+SHA-256 özeti durur. Bir kez `tools/usage.py --setup` ile kurulur; iptal etmek
+için `analytics_report_keys` tablosundaki satır silinir.
+
 ## Güvenlik
 
 - **Service-role anahtarı bu klasörde hiçbir yerde yok ve olmamalı.** Tek
