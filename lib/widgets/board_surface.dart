@@ -227,7 +227,8 @@ class BoardSquarePainter extends CustomPainter {
             ..strokeWidth = size.height * (.06 + random.nextDouble() * .12)
             ..color = (dark ? Colors.black : Colors.white)
                 .withValues(alpha: dark ? .055 : .045)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, size.height * .05));
+            ..maskFilter =
+                MaskFilter.blur(BlurStyle.normal, size.height * .05));
     }
     final grit = Paint();
     for (var i = 0; i < 26; i++) {
@@ -249,8 +250,8 @@ class BoardSquarePainter extends CustomPainter {
         Offset.zero & size,
         Paint()
           ..shader = RadialGradient(
-            center: Alignment(random.nextDouble() * 1.4 - .7,
-                random.nextDouble() * 1.4 - .7),
+            center: Alignment(
+                random.nextDouble() * 1.4 - .7, random.nextDouble() * 1.4 - .7),
             radius: .9,
             colors: [
               Colors.white.withValues(alpha: .16),
@@ -319,14 +320,12 @@ class BoardSquarePainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     for (var i = 0; i < 22; i++) {
-      final at = Offset(random.nextDouble() * size.width,
-          random.nextDouble() * size.height);
+      final at = Offset(
+          random.nextDouble() * size.width, random.nextDouble() * size.height);
       final r = size.width * (.012 + random.nextDouble() * .035);
       canvas.drawCircle(
           at, r, Paint()..color = Colors.black.withValues(alpha: .22));
-      canvas.drawCircle(
-          at.translate(-r * .3, -r * .3),
-          r * .55,
+      canvas.drawCircle(at.translate(-r * .3, -r * .3), r * .55,
           Paint()..color = Colors.white.withValues(alpha: .07));
     }
     canvas.restore();
@@ -377,10 +376,11 @@ class BoardSquarePainter extends CustomPainter {
       return;
     }
     // One branch, so the crack belongs to a bigger break in the crust.
-    final branchAt = Offset(start.dx + (random.nextDouble() - .5) * size.width * .3,
+    final branchAt = Offset(
+        start.dx + (random.nextDouble() - .5) * size.width * .3,
         size.height * (.3 + random.nextDouble() * .4));
-    final branch = crack(branchAt,
-        random.nextBool() ? .3 : math.pi - .3, size.width * .7, 4);
+    final branch = crack(
+        branchAt, random.nextBool() ? .3 : math.pi - .3, size.width * .7, 4);
     for (final paint in [glow, core]) {
       canvas.drawPath(branch, paint);
     }
@@ -390,16 +390,15 @@ class BoardSquarePainter extends CustomPainter {
   /// The inlaid line the period put on everything: a border set in from the
   /// edge, with a stepped corner at one end of the square.
   void _deco(Canvas canvas, Size size, math.Random random) {
-    final gold = const Color(0xffc9a24a)
-        .withValues(alpha: isLight ? .55 : .70);
+    final gold = const Color(0xffc9a24a).withValues(alpha: isLight ? .55 : .70);
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = .9
       ..color = gold;
     final inset = size.width * .12;
     canvas.drawRect(
-        Rect.fromLTWH(inset, inset, size.width - inset * 2,
-            size.height - inset * 2),
+        Rect.fromLTWH(
+            inset, inset, size.width - inset * 2, size.height - inset * 2),
         line);
     final step = size.width * .055;
     canvas.drawRect(
@@ -412,8 +411,10 @@ class BoardSquarePainter extends CustomPainter {
     // The corner bracket the period set inside the frame, in one of the
     // four corners so the board is not eight identical rows.
     final corner = random.nextInt(4);
-    final cx = corner % 2 == 0 ? inset + step * 2 : size.width - inset - step * 2;
-    final cy = corner ~/ 2 == 0 ? inset + step * 2 : size.height - inset - step * 2;
+    final cx =
+        corner % 2 == 0 ? inset + step * 2 : size.width - inset - step * 2;
+    final cy =
+        corner ~/ 2 == 0 ? inset + step * 2 : size.height - inset - step * 2;
     final dx = corner % 2 == 0 ? size.width * .16 : -size.width * .16;
     final dy = corner ~/ 2 == 0 ? size.height * .16 : -size.height * .16;
     canvas.drawPath(
@@ -426,17 +427,18 @@ class BoardSquarePainter extends CustomPainter {
 
   /// Paper: fibre, and the faint tooth of a sheet held to the light.
   void _paper(Canvas canvas, Size size, math.Random random) {
-    final fibre = Paint()..style = PaintingStyle.stroke..strokeWidth = .5;
+    final fibre = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .5;
     for (var i = 0; i < 46; i++) {
       final dark = random.nextBool();
       fibre.color = (dark ? Colors.black : Colors.white)
           .withValues(alpha: dark ? .07 : .11);
-      final at = Offset(random.nextDouble() * size.width,
-          random.nextDouble() * size.height);
+      final at = Offset(
+          random.nextDouble() * size.width, random.nextDouble() * size.height);
       final a = random.nextDouble() * math.pi;
       final l = size.width * (.03 + random.nextDouble() * .07);
-      canvas.drawLine(
-          at, at + Offset(math.cos(a), math.sin(a)) * l, fibre);
+      canvas.drawLine(at, at + Offset(math.cos(a), math.sin(a)) * l, fibre);
     }
   }
 

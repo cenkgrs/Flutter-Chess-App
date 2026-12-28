@@ -51,22 +51,25 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     _Card(
       icon: Icons.castle_rounded,
       title: 'Hoş geldin',
-      body: 'Satranç oyna, çalış ve gelişimini takip et. Reklam yok, oyunu bölen hiçbir şey yok.',
+      body: 'Satranç oyna, çalış ve gelişimini takip et.',
     ),
     _Card(
       icon: Icons.auto_awesome_rounded,
       title: 'Yanında bir asistan',
-      body: 'Oynarken hamleni sorabilir, maç bitince partiyi hamle hamle motora inceletebilirsin. Motor Stockfish.',
+      body:
+          'Oynarken hamleni sorabilir, maç bitince partiyi hamle hamle motora inceletebilirsin.',
     ),
     _Card(
       icon: Icons.extension_rounded,
       title: 'Her gün yeni bulmaca',
-      body: 'Günlük bulmacayı çöz, serini büyüt. Arkadaşınla bulmaca düellosu da yapabilirsin.',
+      body:
+          'Günlük bulmacayı çöz, serini büyüt. Arkadaşınla bulmaca düellosu da yapabilirsin.',
     ),
     _Card(
       icon: Icons.public_rounded,
       title: 'Hazır olduğunda çevrimiçi',
-      body: 'Bilgisayara karşı oynamak ve bulmacalar için hesap gerekmez. Hesap, çevrimiçi maç ve arkadaşlar için.',
+      body:
+          'Bilgisayara karşı oynamak ve bulmacalar için hesap gerekmez. Hesap, çevrimiçi maç ve arkadaşlar için.',
     ),
   ];
 
@@ -125,7 +128,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   height: 8,
                   decoration: BoxDecoration(
                     color: i == _page
-                        ? const Color(0xffe2b75f)
+                        ? const Color(0xffd9b77e)
                         : const Color(0x55f3eee7),
                     borderRadius: BorderRadius.circular(99),
                   ),
@@ -140,7 +143,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 key: const ValueKey('welcome-next'),
                 onPressed: _next,
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xffe2b75f),
+                  backgroundColor: const Color(0xffd9b77e),
                   foregroundColor: const Color(0xff241a12),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
@@ -175,7 +178,7 @@ class _Card {
                 color: const Color(0x44000000),
                 border: Border.all(color: const Color(0xff6d6356)),
               ),
-              child: Icon(icon, size: 48, color: const Color(0xffe2b75f)),
+              child: Icon(icon, size: 48, color: const Color(0xffd9b77e)),
             ),
             const SizedBox(height: 32),
             LText(title,

@@ -80,6 +80,8 @@ void main() {
         find.descendant(of: list, matching: find.byType(Scrollable)).first;
     await tester.scrollUntilVisible(find.text(minimalMattePieces.label), 200,
         scrollable: scrolling);
+    await tester.ensureVisible(find.text(minimalMattePieces.label));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(minimalMattePieces.label));
     await tester.pumpAndSettle();
     expect(boardPieces.id, minimalMattePieces.id);

@@ -9,7 +9,7 @@ void main() {
   testWidgets('profile exposes recent games and friends links', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: ProfileScreen()));
 
-    expect(find.text('PROFİLİM'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget);
     expect(find.text('ROK Oyuncusu'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Son Maçlar'), 160,
         scrollable: find.byType(Scrollable));
@@ -24,6 +24,12 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: ProfileScreen()));
     expect(find.text('ROK Premium'), findsOneWidget);
     expect(find.text('Giriş yap'), findsOneWidget);
+    // The page of choices is one tap away.
+    await tester.tap(find.byKey(const ValueKey('profile-settings')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('board-theme-link')), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     // These are choices, not a record of who the player is; they belong to
     // the settings page now.
     for (final key in [

@@ -3,7 +3,7 @@ import 'package:chess/chess.dart' as c;
 import 'package:chess_puzzle_app/widgets/rok_style.dart';
 import 'package:chess_puzzle_app/prototype/engine_strength.dart';
 import 'package:chess_puzzle_app/prototype/play_screen.dart';
-import 'package:chess_puzzle_app/prototype/stockfish_engine.dart';
+import 'package:chess_puzzle_app/prototype/device_engine.dart';
 import 'package:chess_puzzle_app/prototype/engine.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -241,7 +241,7 @@ void main() {
     await tester.pumpWidget(playApp());
 
     expect(find.text('Sıra sende'), findsOneWidget);
-    expect(find.text('İNCELEME'), findsOneWidget);
+    expect(find.text('İnceleme'), findsOneWidget);
     expect(find.text('Hamle geçmişi'), findsNothing);
     expect(find.byType(Image), findsNWidgets(32));
     expect(tester.takeException(), isNull);

@@ -45,11 +45,11 @@ void main() {
             })));
     await tester.pumpAndSettle();
     expect(find.text('8.5 sn · 1 hata · Çözüldü'), findsOneWidget);
-    await tester.ensureVisible(find.text('RÖVANŞ'));
-    await tester.tap(find.text('RÖVANŞ'));
+    await tester.ensureVisible(find.text('Rövanş'));
+    await tester.tap(find.text('Rövanş'));
     await tester.pumpAndSettle();
     expect(requested, 'duel_rematch');
-    expect(find.text('RAKİBİN YANITI BEKLENİYOR'), findsOneWidget);
+    expect(find.text('Rakibin yanıtı bekleniyor'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets('lobby uses wood matchmaking layout and cancel button',
@@ -58,12 +58,12 @@ void main() {
         home: PuzzleDuelScreen(
             request: (name, params) async => {'rating': 1200})));
     await tester.pumpAndSettle();
-    expect(find.text('BULMACA DÜELLOSU'), findsOneWidget);
-    await tester.tap(find.text('RAKİP ARA'));
+    expect(find.text('Bulmaca Düellosu'), findsOneWidget);
+    await tester.tap(find.text('Rakip ara'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('RAKİP ARANIYOR'), findsOneWidget);
-    expect(find.text('ARAMAYI İPTAL ET'), findsOneWidget);
+    expect(find.text('Rakip aranıyor'), findsOneWidget);
+    expect(find.text('Aramayı iptal et'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
@@ -149,7 +149,7 @@ void main() {
     expect(find.text('Kazandın!'), findsOneWidget);
     expect(
         find.text('Rating değişimi: 16 · Yeni rating: 1316'), findsOneWidget);
-    expect(find.text('MENÜYE DÖN'), findsOneWidget);
+    expect(find.text('Menüye dön'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets('narrow screen shows own board and skip action', (tester) async {

@@ -1,7 +1,7 @@
 import '../l10n/app_language.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../prototype/stockfish_engine.dart';
+import '../prototype/device_engine.dart';
 
 /// The five verdicts form one ordered scale, so the colours are a ramp whose
 /// lightness falls from best to worst rather than five unrelated hues. That

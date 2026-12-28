@@ -35,8 +35,8 @@ class _BoardThemeScreenState extends State<BoardThemeScreen> {
       });
 
   Future<void> _openPremium() async {
-    await Navigator.push<void>(context,
-        MaterialPageRoute(builder: (_) => const SubscriptionScreen()));
+    await Navigator.push<void>(
+        context, MaterialPageRoute(builder: (_) => const SubscriptionScreen()));
     if (mounted) setState(() {});
   }
 
@@ -72,13 +72,12 @@ class _BoardThemeScreenState extends State<BoardThemeScreen> {
                   padding: const EdgeInsets.fromLTRB(18, 0, 18, 4),
                   child: Row(children: [
                     const Icon(Icons.lock_outline_rounded,
-                        color: Color(0xffe2b75f), size: 18),
+                        color: Color(0xffd9b77e), size: 18),
                     const SizedBox(width: 8),
                     const Expanded(
                       child: LText('Deniyorsun. Kullanmak için Premium gerek.',
                           style: TextStyle(
-                              color: BoardThemeScreen.mutedBone,
-                              fontSize: 13)),
+                              color: BoardThemeScreen.mutedBone, fontSize: 13)),
                     ),
                     TextButton(
                         key: const ValueKey('theme-unlock'),
@@ -129,7 +128,7 @@ class _BoardThemeScreenState extends State<BoardThemeScreen> {
                                   }),
                             preview: _PreviewBoard(
                                 skin: skin, pieces: _trySet ?? boardPieces)),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                       ]
                     else
                       for (final set in pieceSets)
@@ -148,7 +147,7 @@ class _BoardThemeScreenState extends State<BoardThemeScreen> {
                                     }),
                               preview: _PreviewBoard(
                                   skin: _trySkin ?? boardSkin, pieces: set)),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                         ],
                   ])),
             ]);
@@ -173,18 +172,16 @@ class _Option extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: const Color(0xe6202120),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-              color: selected ? BoardThemeScreen.bone : const Color(0xff686966),
-              width: selected ? 1.6 : .8),
-        ),
+        color: rokSurface,
         clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+                color: selected ? const Color(0xb3d9b77e) : rokBorder)),
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(children: [
               SizedBox(width: 52, height: 52, child: preview),
               const SizedBox(width: 16),
@@ -192,20 +189,17 @@ class _Option extends StatelessWidget {
                 child: LText(label,
                     style: const TextStyle(
                         color: BoardThemeScreen.bone,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         fontSize: 17)),
               ),
               if (locked)
-                const Icon(Icons.lock_outline_rounded,
-                    color: Color(0xffe2b75f))
+                const Icon(Icons.lock_outline_rounded, color: Color(0xffd9b77e))
               else
                 Icon(
                     selected
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
-                    color: selected
-                        ? BoardThemeScreen.bone
-                        : BoardThemeScreen.mutedBone),
+                    color: selected ? rokBrass : BoardThemeScreen.mutedBone),
             ]),
           ),
         ),
@@ -252,8 +246,7 @@ class _PreviewBoard extends StatelessWidget {
             return BoardSquareSurface(
               skin: skin,
               isLight: light,
-              pieceIsLight:
-                  piece == null ? null : piece.color == c.Color.WHITE,
+              pieceIsLight: piece == null ? null : piece.color == c.Color.WHITE,
               seed: i + (light ? 100 : 200),
               child: piece == null
                   ? const SizedBox.expand()

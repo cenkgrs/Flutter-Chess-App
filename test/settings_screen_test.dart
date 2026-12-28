@@ -8,7 +8,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('AYARLAR'), findsOneWidget);
+    expect(find.text('Ayarlar'), findsOneWidget);
     for (final key in [
       'language-link',
       'board-theme-link',

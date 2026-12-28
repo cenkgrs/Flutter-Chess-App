@@ -1,10 +1,14 @@
+import '../widgets/rok_kit.dart';
+import 'dart:async';
+
 import '../backend/analytics.dart';
+import '../backend/rating_prompt.dart';
 import 'auth_screen.dart';
 import 'subscription_screen.dart';
 import '../backend/feature_limits.dart';
 import '../widgets/daily_limit.dart';
 import '../theme/board_theme.dart';
-import '../widgets/rok_style.dart';
+import '../widgets/brass_button.dart';
 import '../widgets/settings_rows.dart';
 import 'dart:math' as math;
 import 'package:chess/chess.dart' as c;
@@ -17,10 +21,12 @@ import '../backend/game_repository.dart';
 import '../online/game_result.dart';
 import 'friends_screen.dart';
 import '../prototype/play_screen.dart';
-import '../prototype/stockfish_engine.dart';
+import '../prototype/device_engine.dart';
 import '../widgets/analysis_markers.dart';
 import '../l10n/app_language.dart';
 import 'delete_account_screen.dart';
+import 'settings_screen.dart';
+import 'sign_in_gate.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, this.openLink});
@@ -59,9 +65,7 @@ class ProfileScreen extends StatelessWidget {
     return RokScaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const LText('PROFİLİM',
-            style: TextStyle(
-                fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: 1.8)),
+        title: const LText('Profil'),
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -70,125 +74,106 @@ class ProfileScreen extends StatelessWidget {
             .copyWith(statusBarColor: Colors.transparent),
         foregroundColor: bone,
       ),
-      backgroundColor: const Color(0xff3b1e0f),
       body: DecoratedBox(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('lib/images/wood/background.png'),
-            fit: BoxFit.cover,
-            colorFilter: ColorFilter.mode(
-              Color(0x4d000000),
-              BlendMode.darken,
-            ),
-          ),
-        ),
+        decoration: rokWood,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.only(top: kToolbarHeight),
+            padding: EdgeInsets.zero,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
               children: [
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: const Color(0xe6202120),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xff686966)),
-                  ),
-                  child: Row(
-                    children: [
-                      const CircleAvatar(
-                        radius: 31,
-                        backgroundColor: Color(0xff4b391f),
-                        foregroundColor: bone,
-                        child: Icon(Icons.person_outline_rounded, size: 34),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
+                RokCard(
+                  child: Row(children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: const BoxDecoration(
+                          color: rokSurface2, shape: BoxShape.circle),
+                      child: const Icon(Icons.person_outline_rounded,
+                          color: rokBrass, size: 28),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(displayName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: bone,
-                                    fontSize: 21,
-                                    fontWeight: FontWeight.w700)),
-                            if (user?.email != null) ...[
-                              const SizedBox(height: 5),
+                                style: RokText.heading.copyWith(fontSize: 19)),
+                            if (user?.email != null)
                               Text(user!.email!,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      color: mutedBone, fontSize: 14)),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                                  style: RokText.caption)
+                            else
+                              const LText('Misafir', style: RokText.caption),
+                          ]),
+                    ),
+                  ]),
                 ),
                 if (user == null) ...[
-                  const SizedBox(height: 16),
-                  SettingsLink(
-                      icon: Icons.login_rounded,
-                      title: 'Giriş yap',
-                      subtitle: 'Giriş yap veya hesap oluştur',
-                      onTap: () => _signIn(context)),
+                  const SizedBox(height: 10),
+                  BrassButton(
+                      label: 'Giriş yap', onTap: () => _signIn(context)),
                 ],
-                const SizedBox(height: 16),
-                SettingsLink(
-                    icon: Icons.workspace_premium_rounded,
-                    title: 'ROK Premium',
-                    subtitle: 'Sınırsız asistanlı maç ve analiz',
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const SubscriptionScreen()))),
-                const SizedBox(height: 28),
-                // What the player is, not what they set: the record, the
-                // people they play and the account itself. Everything they
-                // choose moved to the settings page.
-                const LText('HESAP',
-                    style: TextStyle(
-                        color: mutedBone,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.6)),
-                const SizedBox(height: 10),
-                SettingsLink(
-                  icon: Icons.history_rounded,
-                  title: 'Son Maçlar',
-                  subtitle: 'Maç geçmişini ve hamlelerini incele',
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => const RecentGamesScreen()),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SettingsLink(
-                  icon: Icons.people_outline_rounded,
-                  title: 'Arkadaşlar',
-                  subtitle: 'Arkadaşlarını, istekleri ve davetleri yönet',
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const FriendsScreen()),
-                  ),
-                ),
-                if (user != null) ...[
-                  const SizedBox(height: 24),
+                const SizedBox(height: 18),
+                RokGroup(children: [
                   SettingsLink(
-                      icon: Icons.delete_forever_outlined,
-                      title: 'Hesabımı sil',
-                      subtitle:
-                          'Hesabını ve ilişkili verilerini kalıcı olarak kaldır',
+                      icon: Icons.workspace_premium_rounded,
+                      title: 'ROK Premium',
+                      subtitle: 'Sınırsız asistanlı maç ve analiz',
                       onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (_) => const DeleteAccountScreen()))),
-                ],
+                              builder: (_) => const SubscriptionScreen()))),
+                  SettingsLink(
+                      key: const ValueKey('profile-settings'),
+                      icon: Icons.settings_outlined,
+                      title: 'Ayarlar',
+                      subtitle: 'Dil, tahta görünümü, ses ve hatırlatıcı',
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const SettingsScreen()))),
+                ]),
+                const SizedBox(height: 18),
+                // What the player is, not what they set: the record, the
+                // people they play and the account itself. Everything they
+                // choose moved to the settings page.
+                RokGroup(title: 'Hesap', children: [
+                  SettingsLink(
+                    icon: Icons.history_rounded,
+                    title: 'Son Maçlar',
+                    subtitle: 'Maç geçmişini ve hamlelerini incele',
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const RecentGamesScreen()),
+                    ),
+                  ),
+                  SettingsLink(
+                    icon: Icons.people_outline_rounded,
+                    title: 'Arkadaşlar',
+                    subtitle: 'Arkadaşlarını, istekleri ve davetleri yönet',
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) =>
+                              SignInGate.friends(const FriendsScreen())),
+                    ),
+                  ),
+                  if (user != null)
+                    SettingsLink(
+                        icon: Icons.delete_forever_outlined,
+                        title: 'Hesabımı sil',
+                        subtitle:
+                            'Hesabını ve ilişkili verilerini kalıcı olarak kaldır',
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const DeleteAccountScreen()))),
+                ]),
               ],
             ),
           ),
@@ -205,11 +190,7 @@ class RecentGamesScreen extends StatelessWidget {
   Widget build(BuildContext context) => RokScaffold(
         extendBodyBehindAppBar: true,
         appBar: AppBar(
-            title: const LText('SON MAÇLAR',
-                style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 1.8)),
+            title: const LText('Son Maçlar'),
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
@@ -217,17 +198,11 @@ class RecentGamesScreen extends StatelessWidget {
             systemOverlayStyle: SystemUiOverlayStyle.light
                 .copyWith(statusBarColor: Colors.transparent),
             foregroundColor: const Color(0xfff3eee7)),
-        backgroundColor: const Color(0xff3b1e0f),
         body: DecoratedBox(
-            decoration: const BoxDecoration(
-                image: DecorationImage(
-                    image: AssetImage('lib/images/wood/background.png'),
-                    fit: BoxFit.cover,
-                    colorFilter:
-                        ColorFilter.mode(Color(0x40000000), BlendMode.darken))),
+            decoration: rokWood,
             child: SafeArea(
                 child: Padding(
-                    padding: const EdgeInsets.only(top: kToolbarHeight),
+                    padding: EdgeInsets.zero,
                     child: FutureBuilder<List<Map<String, dynamic>>>(
                       future: GameRepository().recentGames(),
                       builder: (context, snapshot) {
@@ -250,7 +225,7 @@ class RecentGamesScreen extends StatelessWidget {
                             padding: const EdgeInsets.all(16),
                             itemCount: snapshot.data!.length,
                             separatorBuilder: (_, __) =>
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 8),
                             itemBuilder: (context, index) {
                               final game = snapshot.data![index];
                               final outcome = gameOutcomeFor(
@@ -261,40 +236,26 @@ class RecentGamesScreen extends StatelessWidget {
                                   game['white_id'] == AppBackend.currentUser!.id
                                       ? 'black_profile'
                                       : 'white_profile'] as Map?;
-                              return Card(
-                                  margin: EdgeInsets.zero,
-                                  color: const Color(0xf2202120),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                      side: const BorderSide(
-                                          color: Color(0xff686966), width: .8)),
-                                  child: ListTile(
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 12),
-                                    textColor: const Color(0xfff3eee7),
-                                    iconColor: const Color(0xfff3eee7),
-                                    leading: _OutcomeIcon(outcome: outcome),
-                                    title: LText(
-                                        opponent?['username']?.toString() ??
-                                            'Oyuncu',
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w600)),
-                                    subtitle: LText(
-                                        [
-                                          '${game['pool'].toString().toUpperCase()} · ${game['initial_minutes']}+${game['increment_seconds']}',
-                                          outcomeLabel(outcome),
-                                          if (reason.isNotEmpty) reason,
-                                        ].join(' · '),
-                                        style: const TextStyle(
-                                            color: Color(0xffb9aea5),
-                                            height: 1.6)),
-                                    trailing: const Icon(Icons.chevron_right),
-                                    onTap: () => Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                            builder: (_) =>
-                                                GameReviewScreen(game: game))),
-                                  ));
+                              return RokCard(
+                                padding: EdgeInsets.zero,
+                                onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) =>
+                                            GameReviewScreen(game: game))),
+                                child: IgnorePointer(
+                                  child: RokRow(
+                                      leading: _OutcomeIcon(outcome: outcome),
+                                      title:
+                                          opponent?['username']?.toString() ??
+                                              'Oyuncu',
+                                      subtitle: [
+                                        '${game['pool'].toString().toUpperCase()} · ${game['initial_minutes']}+${game['increment_seconds']}',
+                                        outcomeLabel(outcome),
+                                        if (reason.isNotEmpty) reason,
+                                      ].join(' · ')),
+                                ),
+                              );
                             });
                       },
                     )))),
@@ -308,32 +269,19 @@ class _OutcomeIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, foreground, background) = switch (outcome) {
-      PlayerGameOutcome.win => (
-          Icons.emoji_events_rounded,
-          const Color(0xfff4d28d),
-          const Color(0xff4b391f),
-        ),
-      PlayerGameOutcome.loss => (
-          Icons.close_rounded,
-          const Color(0xffffc4b8),
-          const Color(0xff4b2723),
-        ),
-      PlayerGameOutcome.draw => (
-          Icons.balance_rounded,
-          const Color(0xffdedbd6),
-          const Color(0xff343536),
-        ),
-      _ => (
-          Icons.horizontal_rule_rounded,
-          const Color(0xffdedbd6),
-          const Color(0xff343536),
-        ),
+    final (icon, won) = switch (outcome) {
+      PlayerGameOutcome.win => (Icons.emoji_events_outlined, true),
+      PlayerGameOutcome.loss => (Icons.close_rounded, false),
+      PlayerGameOutcome.draw => (Icons.balance_rounded, false),
+      _ => (Icons.horizontal_rule_rounded, false),
     };
-    return CircleAvatar(
-      backgroundColor: background,
-      foregroundColor: foreground,
-      child: Icon(icon),
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+          color: won ? const Color(0x33d9b77e) : rokSurface2,
+          borderRadius: BorderRadius.circular(11)),
+      child: Icon(icon, color: won ? rokBrass : rokMuted, size: 22),
     );
   }
 }
@@ -558,6 +506,8 @@ class _GameReviewScreenState extends State<GameReviewScreen> {
   @override
   void dispose() {
     _analysisGeneration++;
+    // Asked on the way out: the rating sheet would cover the result itself.
+    if (_analyzed) unawaited(RatingPrompt.instance.goodMoment());
     _moveScroll.dispose();
     super.dispose();
   }
@@ -570,9 +520,8 @@ class _GameReviewScreenState extends State<GameReviewScreen> {
   Widget build(BuildContext context) => RokScaffold(
         appBar: AppBar(
             title: const LText('Maç inceleme'),
-            backgroundColor: const Color(0xff202120),
+            backgroundColor: const Color(0xff2a1a10),
             foregroundColor: const Color(0xfff3eee7)),
-        backgroundColor: const Color(0xff3b1e0f),
         body: _moves == null && _error != null
             ? Center(child: TextButton(onPressed: _load, child: LText(_error!)))
             : _moves == null
@@ -687,15 +636,16 @@ class _GameReviewScreenState extends State<GameReviewScreen> {
                               children: [
                                 if (!_analyzed)
                                   FilledButton.icon(
-                                    onPressed: _claimingAnalysis ||
-                                            _analyzing ||
-                                            _moves!.isEmpty
-                                        ? null
-                                        : _analyze,
-                                    icon: const Icon(Icons.analytics_outlined),
-                                    label: LText(_analyzing
-                                        ? 'Analiz $_progress/${_moves!.length}'
-                                        : 'Motor analizi')),
+                                      onPressed: _claimingAnalysis ||
+                                              _analyzing ||
+                                              _moves!.isEmpty
+                                          ? null
+                                          : _analyze,
+                                      icon:
+                                          const Icon(Icons.analytics_outlined),
+                                      label: LText(_analyzing
+                                          ? 'Analiz $_progress/${_moves!.length}'
+                                          : 'Motor analizi')),
                                 TextButton(
                                     onPressed: _analyzing || _position.game_over
                                         ? null

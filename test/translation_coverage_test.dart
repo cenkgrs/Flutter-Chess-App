@@ -40,11 +40,12 @@ void main() {
       'abcdefgh',
       // A proper name, the same in every language.
       'Art Deco',
-      // Sent to Stockfish, or read back from it. Never shown.
-      'setoption name Threads value 1',
+      // Sent to the engine, or read back from it. Never shown.
       'setoption name Hash value 32',
-      'setoption name Skill Level value 20',
       'option name MultiPV ',
+      // Printed by Ads while testing, and compiled out of a release.
+      'no ad: Premium',
+      'no ad: none loaded yet',
       // Thrown, not rendered.
       'Account deletion was not confirmed',
       // An Android notification channel name; the app ships on iOS only.

@@ -121,6 +121,11 @@ def report(data, title, log=False):
     print(f"Başlayan oyun {count['game_started']}, biten {count['game_finished']}, "
           f"açılış {count['app_opened']}, asistan {count['assistant_used']}, "
           f"analiz {count['analysis_used']}")
+    if count["ad_shown"]:
+        rewarded = sum((e["metadata"] or {}).get("kind") == "rewarded"
+                       for e in events if e["event"] == "ad_shown")
+        print(f"Reklam {count['ad_shown']} (maç arası {count['ad_shown'] - rewarded}, "
+              f"ödüllü {rewarded}, kazanılan hak {count['ad_reward']})")
     print(f"Yeni kayıt: {', '.join(data['new_users']) or 'yok'} "
           f"(toplam {data['total_users']} hesap)")
     if data["event_count"] > len(events):

@@ -11,6 +11,7 @@ import 'auth_screen.dart';
 import 'puzzle_leaderboard_screen.dart';
 import '../audio/game_sounds.dart';
 import '../widgets/board_drag.dart';
+import '../widgets/guest_puzzles.dart';
 import '../widgets/move_animation.dart';
 
 class PuzzleScreen extends StatefulWidget {
@@ -271,7 +272,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   @override
   Widget build(BuildContext context) => RokScaffold(
-        backgroundColor: const Color(0xff202120),
+        backgroundColor: const Color(0xff2a1a10),
         appBar: AppBar(
             title: const LText('Bulmacalar'),
             actions: [
@@ -285,18 +286,17 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                           builder: (_) => const PuzzleLeaderboardScreen())),
                 )
             ],
-            backgroundColor: const Color(0xff202120),
+            backgroundColor: const Color(0xff2a1a10),
             foregroundColor: rokBone),
         body: AppBackend.currentUser == null
-            ? Center(
-                child: FilledButton(
-                onPressed: () async {
+            ? GuestPuzzles(
+                offer:
+                    'Giriş yap, seviyene göre bulmacalar gelsin, çözdükçe puanın artsın.',
+                onSignIn: () async {
                   await Navigator.push(context,
                       MaterialPageRoute(builder: (_) => const AuthScreen()));
                   if (mounted && AppBackend.currentUser != null) load();
-                },
-                child: const LText('Bulmacalar için giriş yap'),
-              ))
+                })
             : SafeArea(
                 child: SingleChildScrollView(
                     child: Column(children: [
@@ -311,12 +311,14 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                     )),
                 if (attempt != null && attempt!['empty'] != true) ...[
                   LText('Bulmaca zorluğu: ${attempt!['difficulty']}',
-                      style: const TextStyle(color: Color(0xffb9aea5), fontSize: 13)),
+                      style: const TextStyle(
+                          color: Color(0xffb9aea5), fontSize: 13)),
                   ValueListenableBuilder<int>(
                       valueListenable: elapsed,
                       builder: (_, seconds, __) => LText(
                           '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}',
-                          style: const TextStyle(color: Color(0xffb9aea5), fontSize: 13))),
+                          style: const TextStyle(
+                              color: Color(0xffb9aea5), fontSize: 13))),
                   // Whose move it is, beside the board rather than over it:
                   // on the board it covered a square, and the corner square
                   // is often the one the puzzle turns on.
@@ -339,7 +341,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                             ? 'Bu seviyede yeni bulmaca havuzu hazırlanıyor. Daha sonra tekrar gel.'
                             : message,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: rokBone, fontSize: 14, height: 1.35))),
+                        style: const TextStyle(
+                            color: rokBone, fontSize: 14, height: 1.35))),
                 if (attempt?['status'] == 'active')
                   Wrap(spacing: 8, children: [
                     TextButton(
@@ -361,7 +364,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                     child: LText(
                         'Zorluk + hız bonusu · İpucu puan kazandırmaz\nYanlış denemeler puanı azaltır.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Color(0xff9a8f85), fontSize: 12.5, height: 1.4))),
+                        style: TextStyle(
+                            color: Color(0xff9a8f85),
+                            fontSize: 12.5,
+                            height: 1.4))),
               ]))),
       );
 }

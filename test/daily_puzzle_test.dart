@@ -1,6 +1,7 @@
 import 'package:chess_puzzle_app/l10n/app_language.dart';
 import 'package:chess_puzzle_app/main.dart';
 import 'package:chess_puzzle_app/screens/daily_puzzle_screen.dart';
+import 'package:chess_puzzle_app/widgets/guest_puzzles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,11 +39,11 @@ Future<void> _tapSquare(WidgetTester tester, String square) async {
 void main() {
   tearDown(() => AppLanguage.instance.locale = const Locale('tr'));
 
-  testWidgets('daily puzzle requires login without exposing a board',
+  testWidgets('a guest gets sample puzzles, never the board of the day',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(home: DailyPuzzleScreen()));
-    expect(find.text('Günlük bulmaca için giriş yap'), findsOneWidget);
-    expect(find.byType(GridView), findsNothing);
+    expect(find.byType(GuestPuzzles), findsOneWidget);
+    expect(find.byKey(const ValueKey('guest-sign-in')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
@@ -56,7 +57,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.scrollUntilVisible(find.text('Günlük bulmaca'), 200,
         scrollable: find.byType(Scrollable).first);
-    expect(find.text('Her gün yeni bulmaca · Seri kur'), findsOneWidget);
+    expect(find.text('Seri kur'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -111,7 +112,9 @@ void main() {
                     }))));
     await tester.pumpAndSettle();
     expect(find.text('Bugün çözülmedi'), findsOneWidget);
-    expect(find.byIcon(Icons.local_fire_department_rounded), findsNothing);
+    // No streak yet: the week is empty and the count says so.
+    expect(find.text('0'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsNothing);
   });
 
   testWidgets('solving sends only the move and shows the server streak',

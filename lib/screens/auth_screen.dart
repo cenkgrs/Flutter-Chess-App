@@ -1,5 +1,6 @@
 import '../backend/analytics.dart';
 import '../l10n/app_language.dart';
+import '../widgets/rok_style.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -99,19 +100,14 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => Theme(
+      data: rokTheme(),
+      child: Scaffold(
         resizeToAvoidBottomInset: true,
         backgroundColor: const Color(0xff32180d),
         body: Container(
           constraints: const BoxConstraints.expand(),
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage('lib/images/wood/background.png'),
-              fit: BoxFit.cover,
-              colorFilter:
-                  ColorFilter.mode(Color(0x40000000), BlendMode.darken),
-            ),
-          ),
+          decoration: rokWood,
           child: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(24, 14, 24, 30),
@@ -136,165 +132,142 @@ class _AuthScreenState extends State<AuthScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Color(0xfff3eee7),
-                      fontSize: 28,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 7,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 4,
                     ),
                   ),
-                  const SizedBox(height: 44),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(22, 24, 22, 26),
-                    decoration: BoxDecoration(
-                      color: const Color(0xf2f3eee7),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xff8d8179)),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x66000000),
-                          blurRadius: 20,
-                          offset: Offset(0, 10),
+                  const SizedBox(height: 36),
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        LText(
+                          _register ? 'Hesap oluştur' : 'Giriş yap',
+                          style: const TextStyle(
+                            color: rokBone,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ],
-                    ),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          LText(
-                            _register ? 'HESAP OLUŞTUR' : 'GİRİŞ YAP',
-                            style: const TextStyle(
-                              color: Color(0xff211712),
-                              fontSize: 21,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.5,
-                            ),
+                        const SizedBox(height: 7),
+                        LText(
+                          _register
+                              ? 'Ratingini oluştur, çevrimiçi oynamaya başla.'
+                              : 'Ratingin ve oyunların kaldığı yerden devam etsin.',
+                          style: const TextStyle(
+                            color: Color(0xffc9beb3),
+                            height: 1.35,
                           ),
-                          const SizedBox(height: 7),
-                          LText(
-                            _register
-                                ? 'Ratingini oluştur, çevrimiçi oynamaya başla.'
-                                : 'Ratingin ve oyunların kaldığı yerden devam etsin.',
-                            style: const TextStyle(
-                              color: Color(0xff6e625a),
-                              height: 1.35,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          if (_register) ...[
-                            _field(
-                              key: const ValueKey('username-field'),
-                              controller: _username,
-                              label: 'Kullanıcı adı',
-                              icon: Icons.person_outline_rounded,
-                              validator: (value) {
-                                final name = value?.trim() ?? '';
-                                if (name.length < 3 || name.length > 20) {
-                                  return '3–20 karakter arasında olmalı.';
-                                }
-                                if (!RegExp(r'^[a-zA-Z0-9_]+$')
-                                    .hasMatch(name)) {
-                                  return 'Yalnızca harf, rakam ve alt çizgi kullanın.';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 14),
-                          ],
+                        ),
+                        const SizedBox(height: 24),
+                        if (_register) ...[
                           _field(
-                            key: const ValueKey('email-field'),
-                            controller: _email,
-                            label: 'E-posta',
-                            icon: Icons.mail_outline_rounded,
-                            keyboardType: TextInputType.emailAddress,
-                            validator: (value) =>
-                                RegExp(r'^\S+@\S+\.\S+$').hasMatch(value ?? '')
-                                    ? null
-                                    : 'Geçerli bir e-posta adresi girin.',
+                            key: const ValueKey('username-field'),
+                            controller: _username,
+                            label: 'Kullanıcı adı',
+                            icon: Icons.person_outline_rounded,
+                            validator: (value) {
+                              final name = value?.trim() ?? '';
+                              if (name.length < 3 || name.length > 20) {
+                                return '3–20 karakter arasında olmalı.';
+                              }
+                              if (!RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(name)) {
+                                return 'Yalnızca harf, rakam ve alt çizgi kullanın.';
+                              }
+                              return null;
+                            },
                           ),
                           const SizedBox(height: 14),
-                          _field(
-                            key: const ValueKey('password-field'),
-                            controller: _password,
-                            label: 'Şifre',
-                            icon: Icons.lock_outline_rounded,
-                            obscureText: _obscurePassword,
-                            suffixIcon: IconButton(
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              ),
-                              icon: Icon(_obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined),
+                        ],
+                        _field(
+                          key: const ValueKey('email-field'),
+                          controller: _email,
+                          label: 'E-posta',
+                          icon: Icons.mail_outline_rounded,
+                          keyboardType: TextInputType.emailAddress,
+                          validator: (value) =>
+                              RegExp(r'^\S+@\S+\.\S+$').hasMatch(value ?? '')
+                                  ? null
+                                  : 'Geçerli bir e-posta adresi girin.',
+                        ),
+                        const SizedBox(height: 14),
+                        _field(
+                          key: const ValueKey('password-field'),
+                          controller: _password,
+                          label: 'Şifre',
+                          icon: Icons.lock_outline_rounded,
+                          obscureText: _obscurePassword,
+                          suffixIcon: IconButton(
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
                             ),
-                            validator: (value) => (value?.length ?? 0) >= 8
-                                ? null
-                                : 'Şifre en az 8 karakter olmalı.',
+                            icon: Icon(_obscurePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined),
                           ),
-                          if (_register) ...[
-                            const SizedBox(height: 18),
-                            _consentRow(),
-                          ],
-                          if (_error != null) ...[
-                            const SizedBox(height: 14),
-                            LText(
-                              _error!,
-                              key: const ValueKey('auth-error'),
-                              style: const TextStyle(
-                                color: Color(0xff9b3028),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 22),
-                          FilledButton(
-                            key: const ValueKey('auth-submit'),
-                            onPressed: _busy ? null : _submit,
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(54),
-                              backgroundColor: const Color(0xff202120),
-                              foregroundColor: const Color(0xfff3eee7),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(9),
-                              ),
-                            ),
-                            child: _busy
-                                ? const SizedBox.square(
-                                    dimension: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Color(0xfff3eee7),
-                                    ),
-                                  )
-                                : LText(
-                                    _register ? 'KAYIT OL' : 'GİRİŞ YAP',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 1.2,
-                                    ),
-                                  ),
-                          ),
-                          const SizedBox(height: 13),
-                          TextButton(
-                            key: const ValueKey('auth-mode-toggle'),
-                            onPressed: _busy
-                                ? null
-                                : () => setState(() {
-                                      _register = !_register;
-                                      _error = null;
-                                    }),
-                            child: LText(
-                              _register
-                                  ? 'Zaten hesabın var mı? Giriş yap'
-                                  : 'Hesabın yok mu? Kayıt ol',
-                              style: const TextStyle(
-                                color: Color(0xff3f352f),
-                                fontWeight: FontWeight.w600,
-                              ),
+                          validator: (value) => (value?.length ?? 0) >= 8
+                              ? null
+                              : 'Şifre en az 8 karakter olmalı.',
+                        ),
+                        if (_register) ...[
+                          const SizedBox(height: 18),
+                          _consentRow(),
+                        ],
+                        if (_error != null) ...[
+                          const SizedBox(height: 14),
+                          LText(
+                            _error!,
+                            key: const ValueKey('auth-error'),
+                            style: const TextStyle(
+                              color: Color(0xffffb4ab),
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
-                      ),
+                        const SizedBox(height: 22),
+                        FilledButton(
+                          key: const ValueKey('auth-submit'),
+                          onPressed: _busy ? null : _submit,
+                          style: FilledButton.styleFrom(
+                              minimumSize: const Size.fromHeight(54)),
+                          child: _busy
+                              ? const SizedBox.square(
+                                  dimension: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: rokInk,
+                                  ),
+                                )
+                              : LText(
+                                  _register ? 'Kayıt ol' : 'Giriş yap',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(height: 13),
+                        TextButton(
+                          key: const ValueKey('auth-mode-toggle'),
+                          onPressed: _busy
+                              ? null
+                              : () => setState(() {
+                                    _register = !_register;
+                                    _error = null;
+                                  }),
+                          child: LText(
+                            _register
+                                ? 'Zaten hesabın var mı? Giriş yap'
+                                : 'Hesabın yok mu? Kayıt ol',
+                            style: const TextStyle(
+                              color: rokBone,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -302,7 +275,7 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
           ),
         ),
-      );
+      ));
 
   /// The database is in Frankfurt, so a player in Türkiye is agreeing to a
   /// transfer abroad. The law wants that asked plainly rather than buried in
@@ -310,9 +283,8 @@ class _AuthScreenState extends State<AuthScreen> {
   /// it.
   Widget _consentRow() => FormField<bool>(
         initialValue: _consent,
-        validator: (_) => _consent
-            ? null
-            : 'Devam etmek için bu onayı vermen gerekiyor.',
+        validator: (_) =>
+            _consent ? null : 'Devam etmek için bu onayı vermen gerekiyor.',
         builder: (state) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -342,7 +314,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         style: TextStyle(
                             fontSize: 13,
                             height: 1.35,
-                            color: Color(0xff4b433d)),
+                            color: Color(0xffc9beb3)),
                       ),
                       const SizedBox(width: 5),
                       GestureDetector(
@@ -372,7 +344,7 @@ class _AuthScreenState extends State<AuthScreen> {
               LText(
                 state.errorText!,
                 style: const TextStyle(
-                    color: Color(0xff9b3028),
+                    color: Color(0xffffb4ab),
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600),
               ),
@@ -392,8 +364,8 @@ class _AuthScreenState extends State<AuthScreen> {
     Widget? suffixIcon,
   }) =>
       TextFormField(
-        style: const TextStyle(color: Color(0xff211712)),
-        cursorColor: const Color(0xff211712),
+        style: const TextStyle(color: rokBone),
+        cursorColor: rokBone,
         key: key,
         controller: controller,
         keyboardType: keyboardType,
@@ -405,29 +377,9 @@ class _AuthScreenState extends State<AuthScreen> {
         autocorrect: false,
         enableSuggestions: !obscureText,
         decoration: InputDecoration(
-          labelStyle: const TextStyle(color: Color(0xff65584e)),
-          floatingLabelStyle: const TextStyle(color: Color(0xff352a22)),
-          hintStyle: const TextStyle(color: Color(0xff65584e)),
-          prefixIconColor: const Color(0xff65584e),
-          suffixIconColor: const Color(0xff65584e),
-          errorStyle: const TextStyle(color: Color(0xff9b3028)),
           labelText: tr(context, label),
           prefixIcon: Icon(icon),
           suffixIcon: suffixIcon,
-          filled: true,
-          fillColor: const Color(0xfffaf7f2),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(9),
-            borderSide: const BorderSide(color: Color(0xffc4bbb4)),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(9),
-            borderSide: const BorderSide(color: Color(0xffc4bbb4)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(9),
-            borderSide: const BorderSide(color: Color(0xff202120), width: 1.5),
-          ),
         ),
       );
 }

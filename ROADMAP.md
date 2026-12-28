@@ -13,8 +13,7 @@ ROK Stockfish'e bağlı olduğu için GPL-3.0-or-later dağıtılıyor; kapalı 
 bir SDK'yı aynı binary içinde dağıtmak bu lisansla bağdaşmıyor. Reklamı
 çalışma anında kapatmak yetmiyordu, ihlal dağıtımda oluşuyordu.
 
-Reklam, Stockfish sunucuya taşındıktan sonra geri gelebilir: motor binary'de
-olmayınca uygulamada GPL kod kalmaz.
+1.4'te geri geldi: motor Patricia (MIT) oldu. Bkz. `ADS_AND_LOCALIZATION.md`.
 
 ## Ücretsiz günlük limitler (24 Ekim)
 

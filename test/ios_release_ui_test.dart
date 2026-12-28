@@ -76,7 +76,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
     // Scrolling to the entry rather than by a fixed distance, so a new
     // row above it does not put the test's target out of reach.
-    final licences = find.text('Open-Source-Lizenzen');
+    final licences = find.text('Lizenzen');
     await tester.scrollUntilVisible(licences, 300,
         scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();

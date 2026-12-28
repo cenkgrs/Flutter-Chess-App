@@ -7,8 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The store ranks on stars, so the app has to ask — but iOS shows the sheet
 /// at most three times a year per player and may silently show nothing, so
 /// the few chances there are get spent on good moments: a win, a solved
-/// puzzle. Never after a loss, and never on the first one; a player who has
-/// won once has not yet decided what they think of the app.
+/// puzzle, a finished analysis the player has read. Never on the first one;
+/// a player who has won once has not yet decided what they think of the app.
 class RatingPrompt {
   RatingPrompt({
     Future<void> Function()? ask,
@@ -22,7 +22,7 @@ class RatingPrompt {
   static RatingPrompt instance = RatingPrompt();
 
   /// How many good moments the player sees before the first ask.
-  static const moments = 3;
+  static const moments = 2;
 
   /// And how long before the app is allowed to ask again.
   static const again = Duration(days: 120);

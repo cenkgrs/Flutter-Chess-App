@@ -127,8 +127,7 @@ Future<ui.Image> renderMatchImage({
   return recorder.endRecording().toImage(width.toInt(), height.toInt());
 }
 
-String _squareName(int index) =>
-    '${'abcdefgh'[index % 8]}${8 - index ~/ 8}';
+String _squareName(int index) => '${'abcdefgh'[index % 8]}${8 - index ~/ 8}';
 
 Future<ui.Image> _load(String asset) async {
   final data = await rootBundle.load(asset);

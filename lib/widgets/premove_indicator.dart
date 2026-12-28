@@ -28,7 +28,7 @@ class PremoveIndicator extends StatelessWidget {
           deleteButtonTooltipMessage: tr(context, 'İptal'),
           backgroundColor: Color.alphaBlend(
               boardSkin.premove.withValues(alpha: .16),
-              const Color(0xff202120)),
+              const Color(0xff2a1a10)),
           side: BorderSide(color: boardSkin.premove.withValues(alpha: .65)),
           shape: const StadiumBorder(),
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

@@ -1,4 +1,7 @@
 import 'package:chess_puzzle_app/prototype/engine_strength.dart';
+import 'dart:math';
+
+import 'package:chess_puzzle_app/prototype/device_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -23,9 +26,7 @@ void main() {
     }
   });
 
-  // The point of the change: Stockfish will not go below 1320 by rating, and
-  // a shallow search does not help because it still resolves captures. What
-  // is left is choosing a worse move on purpose.
+  // Beginners need an opponent that chooses a worse move on purpose.
   test('the rungs below the floor play a ranked-down move', () {
     expect(weak(), isNotEmpty);
     for (final strength in weak()) {
@@ -80,11 +81,30 @@ void main() {
     expect(strengthFor(-1).id, 1320);
   });
 
-  test('a rated rung asks the engine for its best move and nothing else', () {
-    for (final strength in engineStrengths.where((s) => s.isRated)) {
-      expect(strength.choices, isNull);
+  test('rated rungs misjudge less as they climb, and the top one never does',
+      () {
+    final rated = engineStrengths.where((s) => s.isRated).toList();
+    expect(rated.last.choices, isNull);
+    expect(rated.last.noise, isNull);
+    final noisy = rated.take(rated.length - 1).toList();
+    for (final strength in noisy) {
+      expect(strength.choices, greaterThan(1));
       expect(strength.bestRank, isNull);
-      expect(strength.worstRank, isNull);
     }
+    for (var i = 1; i < noisy.length; i++) {
+      expect(noisy[i].noise!, lessThan(noisy[i - 1].noise!));
+      expect(noisy[i].depth!, greaterThan(noisy[i - 1].depth!));
+    }
+  });
+
+  test('misjudging swaps close moves, rarely blunders, never misses mate', () {
+    final random = Random(7);
+    int count(List<int> scores, int index) => [
+          for (var i = 0; i < 2000; i++) noisyBest(scores, 100, random)
+        ].where((picked) => picked == index).length;
+
+    expect(count([20, 10], 1), inInclusiveRange(800, 1100));
+    expect(count([20, -500], 1), lessThan(10));
+    expect(count([19999, 900, 800], 0), 2000);
   });
 }

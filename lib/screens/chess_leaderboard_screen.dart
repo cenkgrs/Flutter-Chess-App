@@ -4,8 +4,8 @@ import '../backend/app_backend.dart';
 import '../backend/friend_repository.dart';
 import '../l10n/app_language.dart';
 import '../online/time_control.dart';
-import 'home_menu_screen.dart' show TimeControlOptions;
-import '../widgets/rok_style.dart';
+import 'play_modes.dart' show TimeControlOptions;
+import '../widgets/rok_kit.dart';
 
 /// The top of each rating pool, and a way to play the people on it.
 ///
@@ -40,9 +40,9 @@ class _ChessLeaderboardScreenState extends State<ChessLeaderboardScreen> {
 
   Future<Map<String, dynamic>> _load() async => widget.loader != null
       ? await widget.loader!(_pool.databaseName)
-      : Map<String, dynamic>.from(await AppBackend.client.rpc(
-          'chess_leaderboard',
-          params: {'p_pool': _pool.databaseName}) as Map);
+      : Map<String, dynamic>.from(await AppBackend.client
+              .rpc('chess_leaderboard', params: {'p_pool': _pool.databaseName})
+          as Map);
 
   Future<void> _refresh() async {
     setState(() => _data = _load());
@@ -85,7 +85,7 @@ class _ChessLeaderboardScreenState extends State<ChessLeaderboardScreen> {
         backgroundColor: Colors.transparent,
         builder: (sheet) => RokSheet(
               icon: Icons.timer_outlined,
-              title: 'SÜRE SEÇ',
+              title: 'Süre seç',
               note: '${row['username']}',
               // Every clock, not just this board's: the board is where you
               // found the player, not a promise about what you may play.
@@ -97,8 +97,8 @@ class _ChessLeaderboardScreenState extends State<ChessLeaderboardScreen> {
     try {
       await _repo.invite(row['user_id'] as String, control);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: LText('Davet gönderildi.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: LText('Davet gönderildi.')));
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -138,64 +138,61 @@ class _ChessLeaderboardScreenState extends State<ChessLeaderboardScreen> {
   Widget _entry(Map row, {bool own = false}) {
     final place = row['place'] as int? ?? 0;
     final medal = switch (place) {
-      1 => const Color(0xffe2b75f),
+      1 => const Color(0xffd9b77e),
       2 => const Color(0xffcdc7bd),
       3 => const Color(0xffc08457),
       _ => _muted,
     };
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
       decoration: BoxDecoration(
-        color: own ? const Color(0x77332113) : const Color(0x55241a12),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-            color: own ? const Color(0xffd9b77e) : const Color(0xff6d6356),
-            width: own ? 1.4 : 1),
+        color: rokSurface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: own ? const Color(0xb3d9b77e) : rokBorder),
       ),
       child: Row(children: [
         Container(
           width: 38,
           height: 38,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0x44000000),
-            border: Border.all(color: medal.withValues(alpha: 0.7)),
-          ),
+          decoration:
+              const BoxDecoration(shape: BoxShape.circle, color: rokSurface2),
           child: Text('$place',
               style: TextStyle(
-                  color: medal, fontSize: 15, fontWeight: FontWeight.w700)),
+                  color: medal,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: rokTabular)),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Flexible(
-                    child: Text('${row['username']}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: _bone,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600)),
-                  ),
-                  if (own) ...[
-                    const SizedBox(width: 7),
-                    const LText('SEN',
-                        style: TextStyle(
-                            color: Color(0xffd9b77e),
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.4)),
-                  ],
-                ]),
-                const SizedBox(height: 3),
-                LText('${row['games_played']} oyun',
-                    style: const TextStyle(color: _muted, fontSize: 12.5)),
-              ]),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Flexible(
+                child: Text('${row['username']}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: _bone,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600)),
+              ),
+              if (own) ...[
+                const SizedBox(width: 7),
+                const LText('SEN',
+                    style: TextStyle(
+                        color: Color(0xffd9b77e),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.4)),
+              ],
+            ]),
+            const SizedBox(height: 3),
+            LText('${row['games_played']} oyun',
+                style: const TextStyle(color: _muted, fontSize: 12.5)),
+          ]),
         ),
         const SizedBox(width: 8),
         RokStatChip(
@@ -210,14 +207,12 @@ class _ChessLeaderboardScreenState extends State<ChessLeaderboardScreen> {
 
   @override
   Widget build(BuildContext context) => RokScaffold(
-        appBar: AppBar(
-            title: const LText('Oyuncu sıralaması'),
-            actions: [
-              IconButton(
-                  onPressed: _refresh,
-                  icon: const Icon(Icons.refresh),
-                  tooltip: tr(context, 'Yenile'))
-            ]),
+        appBar: AppBar(title: const LText('Oyuncu sıralaması'), actions: [
+          IconButton(
+              onPressed: _refresh,
+              icon: const Icon(Icons.refresh),
+              tooltip: tr(context, 'Yenile'))
+        ]),
         body: Column(children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -241,14 +236,14 @@ class _ChessLeaderboardScreenState extends State<ChessLeaderboardScreen> {
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const Center(
-                      child:
-                          CircularProgressIndicator(color: _bone));
+                      child: CircularProgressIndicator(color: _bone));
                 }
                 if (snapshot.hasError) {
                   return Center(
                       child: TextButton(
                           onPressed: _refresh,
-                          child: const LText('Sıralama yüklenemedi. Tekrar dene',
+                          child: const LText(
+                              'Sıralama yüklenemedi. Tekrar dene',
                               style: TextStyle(color: _bone))));
                 }
                 final rows = snapshot.data!['leaders'] as List? ?? const [];
@@ -259,28 +254,21 @@ class _ChessLeaderboardScreenState extends State<ChessLeaderboardScreen> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                       children: [
-                        LText('${_pool.label} · İLK 100',
-                            style: const TextStyle(
-                                color: _muted,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.6)),
-                        const SizedBox(height: 16),
+                        RokOverline('${_pool.label} · İLK 100'),
                         if (me != null)
                           _entry(me, own: true)
                         else
                           const LText(
                               'Bu sürede dereceli bir maç oyna, sıralamaya katıl.',
                               style: TextStyle(color: _bone)),
-                        const Divider(height: 28, color: Color(0x44d8cec5)),
+                        const SizedBox(height: 20),
                         if (rows.isEmpty)
                           const LText('Henüz sıralamada oyuncu yok.',
                               style: TextStyle(color: Color(0xfff3eee7))),
                         // Your own standing is the card at the top; the
                         // board would otherwise print you twice.
                         for (final row in rows)
-                          if ((row as Map)['friendship'] != 'self')
-                            _entry(row),
+                          if ((row as Map)['friendship'] != 'self') _entry(row),
                       ],
                     ));
               },
@@ -316,9 +304,8 @@ class _RowButton extends StatelessWidget {
             backgroundColor:
                 filled ? const Color(0xffd9b77e) : const Color(0x33000000),
             side: BorderSide(
-                color: filled
-                    ? const Color(0xffd9b77e)
-                    : const Color(0xff6d6356)),
+                color:
+                    filled ? const Color(0xffd9b77e) : const Color(0xff6d6356)),
           ),
         ),
       );

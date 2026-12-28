@@ -1,28 +1,28 @@
+import 'dart:async';
+
+import 'ads/ads.dart';
 import 'backend/analytics.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'backend/app_backend.dart';
 import 'backend/install_id.dart';
 import 'backend/puzzle_reminder.dart';
-import 'screens/home_menu_screen.dart';
+import 'screens/main_shell.dart';
 import 'route_observer.dart';
 import 'widgets/rok_style.dart';
 import 'l10n/app_language.dart';
-import 'legal/open_source_compliance.dart';
 import 'audio/game_sounds.dart';
 import 'theme/board_theme.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  verifyReleaseSourceIsPinned();
+  // The typeface's licence asks to travel with it.
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(
-      ['ROK', 'Stockfish 18 / Flutter stockfish 1.8.1'],
-      await rootBundle.loadString('third_party/stockfish/LICENSE'),
-    );
+    yield LicenseEntryWithLineBreaks(['Manrope'],
+        await rootBundle.loadString('assets/fonts/Manrope-OFL.txt'));
   });
   await loadAppVersion();
   await AppBackend.initialize();
@@ -33,6 +33,7 @@ Future<void> main() async {
   await BoardTheme.instance.load();
   AnalyticsService.instance.log(AnalyticsEvent.appOpened);
   runApp(const MyApp());
+  unawaited(Ads.instance.start());
 }
 
 class MyApp extends StatelessWidget {
@@ -54,6 +55,6 @@ class MyApp extends StatelessWidget {
             title: 'ROK',
             navigatorObservers: [appRouteObserver],
             theme: rokTheme(),
-            home: const HomeMenuScreen()));
+            home: const MainShell()));
   }
 }

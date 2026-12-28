@@ -38,8 +38,8 @@ class AssistantStrip extends StatelessWidget {
   /// The engine is still working out what to say.
   final bool thinking;
 
-  static const _ground = Color(0xf21e1c1a);
-  static const _edge = Color(0xff6c6257);
+  static const _ground = Color(0xf2211510);
+  static const _edge = Color(0xff6d6356);
   static const _bone = Color(0xfff3eee7);
   static const _muted = Color(0xffb9aea5);
 
@@ -127,7 +127,8 @@ class AssistantStrip extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Divider(height: 12, thickness: .6, color: Color(0x33f3eee7)),
+              const Divider(
+                  height: 12, thickness: .6, color: Color(0x33f3eee7)),
               if (move != null) ...[
                 Row(children: [
                   _MoveChip(move!),
@@ -173,7 +174,7 @@ class _MoveChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
         decoration: BoxDecoration(
-            color: const Color(0xff3a332b),
+            color: const Color(0xff3a2618),
             borderRadius: BorderRadius.circular(7),
             border: Border.all(color: const Color(0xff8b7966))),
         child: Text(move,

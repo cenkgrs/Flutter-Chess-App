@@ -1,5 +1,8 @@
 # Evde/Mac'te devam notu — 16 Ekim 2026
 
+> 1.4'ten itibaren motor Patricia (MIT) ve uygulamada AdMob var. Aşağıdaki
+> Stockfish, GPL ve kaynak revizyonu notları 1.3 ve öncesini anlatır.
+
 ## App Store Connect durumu
 
 - Apple Developer hesabı onaylandı.

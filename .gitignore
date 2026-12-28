@@ -54,8 +54,8 @@ supabase.env.json
 # Native build outputs (AGP 9 / vendored engine).
 android/.kotlin/
 android/build/
-third_party/stockfish/android/.cxx/
-third_party/stockfish/ios/Stockfish/src/*.nnue
+third_party/patricia/android/.cxx/
+third_party/patricia/src/.cxx/
 admin_dashboard/node_modules/
 admin_dashboard/dist/
 admin_dashboard/.env
@@ -68,3 +68,6 @@ store/screenshots/
 
 # Screen recordings for the short videos: large, kept out of the repo
 store/videos/
+
+# Screens rendered for design tools: large, kept out of the repo
+ekranlar/

@@ -60,7 +60,7 @@ class _FirstUseTipState extends State<FirstUseTip> {
             ? const SizedBox.shrink()
             : Material(
                 key: ValueKey('first-use-tip-${widget.id}'),
-                color: const Color(0xf0302620),
+                color: const Color(0xf02a1a10),
                 elevation: 6,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),

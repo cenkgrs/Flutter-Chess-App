@@ -1,6 +1,7 @@
 import '../theme/board_theme.dart';
 import '../l10n/app_language.dart';
-import '../widgets/rok_style.dart';
+import '../widgets/guest_puzzles.dart';
+import '../widgets/rok_kit.dart';
 import 'dart:async';
 import 'package:chess/chess.dart' as c;
 import 'package:flutter/material.dart';
@@ -87,8 +88,8 @@ class _DailyPuzzleScreenState extends State<DailyPuzzleScreen> {
         GameSounds.instance.playStart();
       }
       // The evening reminder is only wanted while the day is still open.
-      unawaited(PuzzleReminder.instance
-          .sync(solvedToday: row['status'] == 'solved'));
+      unawaited(
+          PuzzleReminder.instance.sync(solvedToday: row['status'] == 'solved'));
     } catch (_) {
       if (mounted) {
         setState(() => message =
@@ -363,34 +364,38 @@ class _DailyPuzzleScreenState extends State<DailyPuzzleScreen> {
       aspectRatio: 1,
       child: RokBoardFrame(
           child: AnimatedBoardPieces(
-          position: boardPosition(game),
-          flipped: flipped,
-          pieceBuilder: (square) => _piece(game.get(square)!),
-          builder: (context, hidden) => GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: 64,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 8),
-                itemBuilder: (_, display) {
-                  final index = flipped ? 63 - display : display;
-                  final square = '${'abcdefgh'[index % 8]}${8 - index ~/ 8}';
-                  final piece = game.get(square);
-                  return GestureDetector(
-                      onTap: () => tap(square),
-                      child: ColoredBox(
-                        color: selected == square || hint == square
-                            ? boardSkin.selected
-                            : boardSkin.base((index ~/ 8 + index % 8).isEven),
-                        child: Stack(alignment: Alignment.center, children: [
-                          if (piece != null && !hidden.contains(square))
-                            _piece(piece),
-                          if (targets.any((m) => m.toAlgebraic == square))
-                            Icon(Icons.circle,
-                                size: 10, color: boardSkin.legalDot),
-                        ]),
-                      ));
-                },
-              ))));
+              position: boardPosition(game),
+              flipped: flipped,
+              pieceBuilder: (square) => _piece(game.get(square)!),
+              builder: (context, hidden) => GridView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: 64,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 8),
+                    itemBuilder: (_, display) {
+                      final index = flipped ? 63 - display : display;
+                      final square =
+                          '${'abcdefgh'[index % 8]}${8 - index ~/ 8}';
+                      final piece = game.get(square);
+                      return GestureDetector(
+                          onTap: () => tap(square),
+                          child: ColoredBox(
+                            color: selected == square || hint == square
+                                ? boardSkin.selected
+                                : boardSkin
+                                    .base((index ~/ 8 + index % 8).isEven),
+                            child:
+                                Stack(alignment: Alignment.center, children: [
+                              if (piece != null && !hidden.contains(square))
+                                _piece(piece),
+                              if (targets.any((m) => m.toAlgebraic == square))
+                                Icon(Icons.circle,
+                                    size: 10, color: boardSkin.legalDot),
+                            ]),
+                          ));
+                    },
+                  ))));
 
   @override
   void dispose() {
@@ -410,18 +415,17 @@ class _DailyPuzzleScreenState extends State<DailyPuzzleScreen> {
       backgroundColor: rokGraphite,
       appBar: AppBar(title: const LText('Günlük bulmaca')),
       body: !signedIn
-          ? Center(
-              child: FilledButton(
-              onPressed: () async {
+          ? GuestPuzzles(
+              offer:
+                  'Bugünün bulmacası hazır. Giriş yap, her gün çözüp serini büyüt.',
+              onSignIn: () async {
                 await Navigator.push(context,
                     MaterialPageRoute(builder: (_) => const AuthScreen()));
                 if (mounted && AppBackend.currentUser != null) {
                   setState(() {});
                   load();
                 }
-              },
-              child: const LText('Günlük bulmaca için giriş yap'),
-            ))
+              })
           : SafeArea(
               child: SingleChildScrollView(
                   child: Column(children: [
@@ -484,13 +488,14 @@ class _DailyPuzzleScreenState extends State<DailyPuzzleScreen> {
                           : message,
                       key: const ValueKey('daily-message'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: rokBone, fontSize: 14, height: 1.35))),
+                      style: const TextStyle(
+                          color: rokBone, fontSize: 14, height: 1.35))),
               if (row?['status'] == 'active')
                 Wrap(spacing: 10, alignment: WrapAlignment.center, children: [
                   TextButton.icon(
                       onPressed: busy ? null : () => action('hint'),
-                      icon: const Icon(Icons.lightbulb_outline_rounded,
-                          size: 19),
+                      icon:
+                          const Icon(Icons.lightbulb_outline_rounded, size: 19),
                       label: const LText('İpucu')),
                   OutlinedButton.icon(
                       onPressed: busy ? null : _confirmReveal,
@@ -515,7 +520,9 @@ class _DailyPuzzleScreenState extends State<DailyPuzzleScreen> {
 
 /// Home menu row with today's state and the current streak.
 class DailyPuzzleMenuEntry extends StatefulWidget {
-  const DailyPuzzleMenuEntry({super.key, required this.signedIn, this.request});
+  const DailyPuzzleMenuEntry(
+      {super.key, required this.signedIn, this.request, this.height = 108});
+  final double height;
   final bool signedIn;
   final DailyPuzzleRequest? request;
   @override
@@ -570,84 +577,121 @@ class _DailyPuzzleMenuEntryState extends State<DailyPuzzleMenuEntry>
     final streak = (status?['current_streak'] as num?)?.toInt() ?? 0;
     final solved = status?['status'] == 'solved';
     final subtitle = status == null
-        ? 'Her gün yeni bulmaca · Seri kur'
+        ? 'Seri kur'
         : switch (status['status']) {
             'solved' => 'Bugün çözüldü',
             'revealed' || 'expired' => 'Bugün kaçırıldı',
             _ => 'Bugün çözülmedi',
           };
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        key: const ValueKey('daily-puzzle'),
-        onTap: () async {
-          await Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => DailyPuzzleScreen(request: widget.request)));
-          _load();
-        },
-        child: SizedBox(
-          height: 85,
-          child: Row(
-            children: [
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 45,
-                child: Icon(
+    Future<void> open() async {
+      await Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => DailyPuzzleScreen(request: widget.request)));
+      _load();
+    }
+
+    // The day turns over at midnight in Istanbul, wherever the phone is.
+    final day = DateTime.tryParse('${status?['day']}') ??
+        DateTime.now().toUtc().add(const Duration(hours: 3));
+    final today = day.weekday - 1;
+    // A streak is unbroken, so it says which of the days before were solved.
+    final last = solved ? today : today - 1;
+    final letters = tr(context, 'PSÇPCCP');
+    return RokCard(
+      key: const ValueKey('daily-puzzle'),
+      height: widget.height,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      onTap: open,
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Row(children: [
+          const LText('Günlük bulmaca', maxLines: 1, style: RokText.label),
+          const SizedBox(width: 10),
+          Expanded(
+            child: LText(subtitle,
+                key: const ValueKey('daily-puzzle-status'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+                style: RokText.caption.copyWith(
+                    color: solved ? rokBrass : rokMuted,
+                    fontWeight: FontWeight.w600)),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: rokFaint, size: 20),
+        ]),
+        SizedBox(height: widget.height < 100 ? 8 : 12),
+        Row(children: [
+          for (var i = 0; i < 7; i++)
+            Expanded(
+              child: _Day(
+                  letter: letters.characters.elementAt(i),
+                  solved: i <= last && i > last - streak,
+                  today: i == today,
+                  compact: widget.height < 100),
+            ),
+          const SizedBox(
+              height: 34, child: VerticalDivider(width: 21, color: rokBorder)),
+          SizedBox(
+            width: 62,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(
                     solved
                         ? Icons.event_available_outlined
-                        : Icons.today_outlined,
-                    color: rokBone,
-                    size: 34),
-              ),
-              const SizedBox(width: 17),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const LText(
-                      'Günlük bulmaca',
-                      maxLines: 1,
-                      overflow: TextOverflow.fade,
-                      softWrap: false,
-                      style: TextStyle(
-                        color: rokBone,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    LText(
-                      subtitle,
-                      key: const ValueKey('daily-puzzle-status'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xffb9aea5),
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (streak > 0) ...[
-                const Icon(Icons.local_fire_department_rounded,
-                    color: Color(0xffe0a050), size: 22),
+                        : Icons.local_fire_department_rounded,
+                    color: streak > 0 ? rokBrass : rokFaint,
+                    size: 18),
+                const SizedBox(width: 3),
                 Text('$streak',
-                    style: const TextStyle(
-                        color: rokBone,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600)),
-                const SizedBox(width: 4),
-              ],
-              const Icon(Icons.chevron_right_rounded, color: rokBone, size: 30),
-              const SizedBox(width: 4),
-            ],
+                    style: RokText.number.copyWith(fontSize: 18, height: 1.1)),
+              ]),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: LText('gün seri',
+                    maxLines: 1,
+                    style: RokText.caption
+                        .copyWith(color: rokFaint, fontSize: 11.5)),
+              ),
+            ]),
           ),
-        ),
-      ),
+        ]),
+      ]),
     );
+  }
+}
+
+/// One day of the week on the home card.
+class _Day extends StatelessWidget {
+  const _Day(
+      {required this.letter,
+      required this.solved,
+      required this.today,
+      required this.compact});
+
+  final String letter;
+  final bool solved, today, compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = compact ? 22.0 : 26.0;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Text(letter,
+          style: RokText.overline
+              .copyWith(letterSpacing: 0, color: today ? rokBone : rokFaint)),
+      SizedBox(height: compact ? 4 : 6),
+      Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: solved ? rokBrass : rokSurface2,
+            border: today && !solved
+                ? Border.all(color: rokBrass, width: 1.6)
+                : null),
+        child: solved
+            ? Icon(Icons.check_rounded, color: rokInk, size: size * .62)
+            : null,
+      ),
+    ]);
   }
 }

@@ -1,23 +1,21 @@
-# ROK license
+# ROK
 
-ROK is free software distributed under the GNU General Public License,
-version 3 or (at your option) any later version (`GPL-3.0-or-later`). This
-license choice covers the complete corresponding source for the distributed
-application, including its integration with Stockfish.
+Copyright (c) 2026 Cenk Gürses. All rights reserved.
 
-ROK is distributed in the hope that it will be useful, but WITHOUT ANY
-WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
-A PARTICULAR PURPOSE.
+Versions up to and including 1.3 contained the Stockfish engine and were
+released under GPL-3.0-or-later. That licence continues to apply to those
+versions; their source is in this repository's history.
 
-The complete GPL text is included at `third_party/stockfish/LICENSE`.
-Stockfish copyright notices remain in its source files. Details about the
-embedded engine, wrapper, NNUE networks, modifications, and reproducible source
-location are documented in `STOCKFISH_NOTICES.md`.
+From 1.4 on the app contains no GPL component. The parts written by others
+keep their own licences:
 
-Public source repository:
-https://github.com/cenkgrs/Flutter-Chess-App
-
-The piece move and capture sounds (`assets/audio/piece_move_1.wav` to
-`piece_move_5.wav`, `piece_capture.wav`) are trimmed and mixed from Kenney's
-Impact Sounds pack (https://kenney.nl), released under Creative Commons Zero
-(CC0).
+- The Patricia chess engine, copyright (c) 2024 Adam Kulju, and the Fathom
+  library inside it, both MIT: `third_party/patricia/LICENSE`. The changes made
+  to the engine are listed in `third_party/patricia/README.md`.
+- The piece move and capture sounds (`assets/audio/piece_move_1.wav` to
+  `piece_move_5.wav`, `piece_capture.wav`) are trimmed and mixed from Kenney's
+  Impact Sounds pack (https://kenney.nl), released under Creative Commons Zero
+  (CC0).
+- The Manrope typeface, copyright 2018 The Manrope Project Authors, under the
+  SIL Open Font License 1.1: `assets/fonts/Manrope-OFL.txt`.
+- Flutter packages: see `pubspec.lock`, and the licence page in the app.

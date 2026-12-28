@@ -127,9 +127,8 @@ class LegalMoveMarker extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: capture ? null : boardSkin.legalDot,
-          border: capture
-              ? Border.all(color: boardSkin.legalRing, width: 3)
-              : null,
+          border:
+              capture ? Border.all(color: boardSkin.legalRing, width: 3) : null,
         ),
       );
 }

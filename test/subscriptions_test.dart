@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chess_puzzle_app/backend/subscriptions.dart';
 import 'package:chess_puzzle_app/screens/subscription_screen.dart';
 import 'package:flutter/material.dart';
@@ -49,6 +51,25 @@ void main() {
     expect(calls, ['purchase', 'entitlement', 'restore', 'entitlement']);
   });
 
+  testWidgets('waiting for prices is not reported as nothing for sale',
+      (tester) async {
+    final answer = Completer<List<dynamic>>();
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'entitlement') return false;
+      if (call.method == 'products') return answer.future;
+      return null;
+    });
+    final store = SubscriptionStore(channel: channel);
+    await tester
+        .pumpWidget(MaterialApp(home: SubscriptionScreen(store: store)));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Abonelikler yüklenemedi'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    answer.complete([]);
+    await tester.pumpAndSettle();
+    expect(find.text('Abonelikler yüklenemedi'), findsOneWidget);
+  });
+
   testWidgets('missing products do not present a fake purchase or price',
       (tester) async {
     messenger.setMockMethodCallHandler(channel, (call) async {
@@ -66,7 +87,7 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
     // The page says so where the plans would have been, rather than ending
     // in the empty space they left behind.
-    final soon = find.text('Abonelik yakında');
+    final soon = find.text('Abonelikler yüklenemedi');
     await tester.scrollUntilVisible(soon, 200,
         scrollable: find.byType(Scrollable).first);
     expect(soon, findsOneWidget);

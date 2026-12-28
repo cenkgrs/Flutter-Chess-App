@@ -1,5 +1,5 @@
+import '../widgets/rok_kit.dart';
 import '../l10n/app_language.dart';
-import '../widgets/rok_style.dart';
 import 'package:flutter/material.dart';
 import '../backend/app_backend.dart';
 
@@ -35,12 +35,14 @@ class _PuzzleLeaderboardScreenState extends State<PuzzleLeaderboardScreen> {
   }
 
   Widget _entry(Map row, {bool own = false}) => Card(
-        color: own ? const Color(0xff454645) : const Color(0xff2b2c2b),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        margin: const EdgeInsets.only(bottom: 8),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: own ? const Color(0xb3d9b77e) : rokBorder)),
         child: ListTile(
           textColor: const Color(0xfff3eee7),
           leading: LText('#${row['place']}',
-              style: const TextStyle(fontSize: 20, color: Color(0xfff3eee7))),
+              style: const TextStyle(fontSize: 18, color: rokBrass)),
           title: LText('${row['username']}${own ? ' · Sen' : ''}'),
           subtitle: LText("Seviye ${row['rating']} · ${row['played']} bulmaca",
               style: const TextStyle(color: Color(0xffb9aea5))),
@@ -53,10 +55,8 @@ class _PuzzleLeaderboardScreenState extends State<PuzzleLeaderboardScreen> {
 
   @override
   Widget build(BuildContext context) => RokScaffold(
-        backgroundColor: const Color(0xff202120),
         appBar: AppBar(
             title: const LText('Bulmaca sıralaması'),
-            backgroundColor: const Color(0xff202120),
             foregroundColor: const Color(0xfff3eee7),
             actions: [
               IconButton(
@@ -86,16 +86,13 @@ class _PuzzleLeaderboardScreenState extends State<PuzzleLeaderboardScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(16),
                   children: [
-                    const LText('TÜM ZAMANLAR · İLK 100',
-                        style: TextStyle(
-                            color: Color(0xffb9aea5), letterSpacing: 1.5)),
-                    const SizedBox(height: 16),
+                    const RokOverline('TÜM ZAMANLAR · İLK 100'),
                     if (me != null)
                       _entry(me, own: true)
                     else
                       const LText('İlk bulmacanı tamamla, sıralamaya katıl.',
                           style: TextStyle(color: Color(0xfff3eee7))),
-                    const Divider(height: 32, color: Color(0xff454645)),
+                    const SizedBox(height: 20),
                     if (rows.isEmpty)
                       const LText('Henüz sıralamada oyuncu yok.',
                           style: TextStyle(color: Color(0xfff3eee7))),

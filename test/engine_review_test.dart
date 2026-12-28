@@ -1,5 +1,5 @@
 import 'package:chess_puzzle_app/backend/feature_limits.dart';
-import 'package:chess_puzzle_app/prototype/stockfish_engine.dart';
+import 'package:chess_puzzle_app/prototype/device_engine.dart';
 import 'package:chess_puzzle_app/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -190,10 +190,10 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('Buradan bilgisayarla devam et'));
     await tester.pumpAndSettle();
-    expect(find.text('RAKİP GÜCÜ'), findsOneWidget);
+    expect(find.text('Rakip gücü'), findsOneWidget);
     // The weakest rungs come first, so a new player meets them before the
     // engine's own floor. They carry a word where a rating would be, because
-    // Stockfish has no rating to give below 1320.
+    // nothing below 1320 has a rating.
     expect(find.text('Yeni başlayan'), findsOneWidget);
     expect(find.text('Kolay'), findsWidgets);
     // The rungs are named, not bare numbers; the rating rides along as a chip.

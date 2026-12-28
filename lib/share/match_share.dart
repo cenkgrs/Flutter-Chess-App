@@ -39,8 +39,7 @@ String buildPgn({
   movetext.write(result);
 
   return [
-    for (final header in headers.entries)
-      '[${header.key} "${header.value}"]',
+    for (final header in headers.entries) '[${header.key} "${header.value}"]',
     '',
     _wrap(movetext.toString()),
   ].join('\n');
@@ -92,6 +91,6 @@ Future<void> shareMatch(
     subject: subject,
     files: [XFile(file.path, mimeType: 'image/png')],
   );
-  await (send ?? (params) => SharePlus.instance.share(params).then((_) {}))(
-      params);
+  await (send ??
+      (params) => SharePlus.instance.share(params).then((_) {}))(params);
 }

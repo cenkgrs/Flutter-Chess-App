@@ -160,7 +160,18 @@ const pieceSets = [
 
 /// What a square is made of. The painter in `widgets/board_surface.dart`
 /// draws each one; a skin that wants none asks for [flat].
-enum SurfaceTexture { flat, wood, marble, slate, frost, basalt, ember, deco, paper, metal }
+enum SurfaceTexture {
+  flat,
+  wood,
+  marble,
+  slate,
+  frost,
+  basalt,
+  ember,
+  deco,
+  paper,
+  metal
+}
 
 class BoardSkin {
   const BoardSkin({

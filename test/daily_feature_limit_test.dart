@@ -3,9 +3,10 @@ import 'dart:async';
 
 import 'package:chess/chess.dart' as c;
 import 'package:chess_puzzle_app/backend/feature_limits.dart';
+import 'package:chess_puzzle_app/backend/rating_prompt.dart';
 import 'package:chess_puzzle_app/prototype/engine_strength.dart';
 import 'package:chess_puzzle_app/prototype/play_screen.dart';
-import 'package:chess_puzzle_app/prototype/stockfish_engine.dart';
+import 'package:chess_puzzle_app/prototype/device_engine.dart';
 import 'package:chess_puzzle_app/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -280,6 +281,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(limits.claims, ['game_analysis']);
     expect(evaluated, _moves().length + 1);
+  });
+
+  testWidgets('a finished analysis counts toward the rating ask on the way out',
+      (tester) async {
+    _phone(tester);
+    SharedPreferences.setMockInitialValues(
+        {'rating_good_moments': RatingPrompt.moments - 1});
+    var asked = 0;
+    final previous = RatingPrompt.instance;
+    RatingPrompt.instance =
+        RatingPrompt(ask: () async => asked++, supported: true);
+    addTearDown(() => RatingPrompt.instance = previous);
+
+    Future<void> review({required bool works}) async {
+      await tester.pumpWidget(MaterialApp(
+          home: GameReviewScreen(
+              key: UniqueKey(),
+              game: const {},
+              analyze: true,
+              localMoves: _moves(),
+              limits: _Limits(allow: true),
+              evaluate: (fen) async => works
+                  ? const EngineEvaluation(null, 0, null)
+                  : throw StateError('engine'))));
+      await tester.pumpAndSettle();
+    }
+
+    await review(works: false);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    expect(asked, 0, reason: 'a broken-off analysis is not a good moment');
+
+    await review(works: true);
+    expect(asked, 0, reason: 'the sheet must not cover the result');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    expect(asked, 1);
   });
 
   testWidgets('a spent allowance is explained, and the board stays usable',

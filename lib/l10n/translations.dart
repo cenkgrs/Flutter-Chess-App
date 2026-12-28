@@ -1,44 +1,121 @@
 // English, German, Russian. Turkish source keys keep the existing copy auditable.
 const translations = <String, List<String>>{
-  'Tur başına 30 saniye\nHız puan kazandırır, yanlışlar puanı azaltır.': ['Thirty seconds a turn\nSpeed earns points; mistakes reduce them.', 'Dreißig Sekunden pro Zug\nTempo bringt Punkte, Fehler kosten welche.', 'Тридцать секунд на ход\nСкорость даёт очки, ошибки их снимают.'],
-  'Davet gönderildi · 5 dakika geçerli': ['Invite sent · valid for 5 minutes', 'Einladung gesendet · 5 Minuten gültig', 'Приглашение отправлено · действует 5 минут'],
+  'Tur başına 30 saniye\nHız puan kazandırır, yanlışlar puanı azaltır.': [
+    'Thirty seconds a turn\nSpeed earns points; mistakes reduce them.',
+    'Dreißig Sekunden pro Zug\nTempo bringt Punkte, Fehler kosten welche.',
+    'Тридцать секунд на ход\nСкорость даёт очки, ошибки их снимают.'
+  ],
+  'Davet gönderildi · 5 dakika geçerli': [
+    'Invite sent · valid for 5 minutes',
+    'Einladung gesendet · 5 Minuten gültig',
+    'Приглашение отправлено · действует 5 минут'
+  ],
   'OYUNA BAŞLA': ['START A GAME', 'SPIEL STARTEN', 'НАЧАТЬ ИГРУ'],
-  'Çevrimiçi · arkadaş · bilgisayar': ['Online · a friend · the computer', 'Online · Freund · Computer', 'Онлайн · друг · компьютер'],
+  'Çevrimiçi · arkadaş · bilgisayar': [
+    'Online · a friend · the computer',
+    'Online · Freund · Computer',
+    'Онлайн · друг · компьютер'
+  ],
   'ARKADAŞLA OYNA': ['PLAY A FRIEND', 'MIT FREUND SPIELEN', 'ИГРА С ДРУГОМ'],
-  'Zorluk + hız bonusu · İpucu puan kazandırmaz\nYanlış denemeler puanı azaltır.': ['Difficulty + speed bonus · Hints earn no points\nWrong tries reduce your score.', 'Schwierigkeit + Tempobonus · Tipps bringen keine Punkte\nFalsche Versuche verringern die Punkte.', 'Сложность + бонус за скорость · Подсказки не дают очков\nОшибки уменьшают счёт.'],
-  '10 bulmaca · 30 saniyelik turlar': ['10 puzzles · 30-second turns', '10 Rätsel · 30-Sekunden-Züge', '10 задач · ходы по 30 секунд'],
+  'Zorluk + hız bonusu · İpucu puan kazandırmaz\nYanlış denemeler puanı azaltır.':
+      [
+    'Difficulty + speed bonus · Hints earn no points\nWrong tries reduce your score.',
+    'Schwierigkeit + Tempobonus · Tipps bringen keine Punkte\nFalsche Versuche verringern die Punkte.',
+    'Сложность + бонус за скорость · Подсказки не дают очков\nОшибки уменьшают счёт.'
+  ],
+  '10 bulmaca · 30 saniyelik turlar': [
+    '10 puzzles · 30-second turns',
+    '10 Rätsel · 30-Sekunden-Züge',
+    '10 задач · ходы по 30 секунд'
+  ],
   'ARKADAŞLAR': ['FRIENDS', 'FREUNDE', 'ДРУЗЬЯ'],
-  'Abonelik yakında': ['Subscription coming soon', 'Abonnement folgt in Kürze', 'Подписка скоро'],
-  'Bu maç kaydedilmeyecek. Çıkmak istiyor musun?': ['This game will not be saved. Leave it?', 'Diese Partie wird nicht gespeichert. Verlassen?', 'Эта партия не сохранится. Выйти?'],
-  'CANLI · Rakibin tahtası': ['LIVE · Opponent’s board', 'LIVE · Brett des Gegners', 'ПРЯМОЙ ЭФИР · доска соперника'],
-  'DAVET KODU OLUŞTUR': ['CREATE INVITE CODE', 'EINLADUNGSCODE ERSTELLEN', 'СОЗДАТЬ КОД'],
+  'Abonelikler yüklenemedi': [
+    'Could not load subscriptions',
+    'Abos konnten nicht geladen werden',
+    'Не удалось загрузить подписки'
+  ],
+  'Bu maç kaydedilmeyecek. Çıkmak istiyor musun?': [
+    'This game will not be saved. Leave it?',
+    'Diese Partie wird nicht gespeichert. Verlassen?',
+    'Эта партия не сохранится. Выйти?'
+  ],
+  'CANLI · Rakibin tahtası': [
+    'LIVE · Opponent’s board',
+    'LIVE · Brett des Gegners',
+    'ПРЯМОЙ ЭФИР · доска соперника'
+  ],
+  'DAVET KODU OLUŞTUR': [
+    'CREATE INVITE CODE',
+    'EINLADUNGSCODE ERSTELLEN',
+    'СОЗДАТЬ КОД'
+  ],
   'DAVET KODUN': ['YOUR INVITE CODE', 'DEIN EINLADUNGSCODE', 'ВАШ КОД'],
   'HESAP': ['ACCOUNT', 'KONTO', 'АККАУНТ'],
   'MENÜYE DÖN': ['BACK TO MENU', 'ZURÜCK ZUM MENÜ', 'В МЕНЮ'],
   'Maçtan çık': ['Leave the game', 'Partie verlassen', 'Выйти из партии'],
   'ODAYA KATIL': ['JOIN ROOM', 'RAUM BEITRETEN', 'ВОЙТИ В КОМНАТУ'],
   'OYUN TAMAMLANDI': ['GAME OVER', 'PARTIE BEENDET', 'ПАРТИЯ ОКОНЧЕНА'],
-  'OYUNA DAVET ET': ['INVITE TO A GAME', 'ZUM SPIEL EINLADEN', 'ПРИГЛАСИТЬ В ИГРУ'],
+  'OYUNA DAVET ET': [
+    'INVITE TO A GAME',
+    'ZUM SPIEL EINLADEN',
+    'ПРИГЛАСИТЬ В ИГРУ'
+  ],
   'PROFİLİM': ['MY PROFILE', 'MEIN PROFIL', 'МОЙ ПРОФИЛЬ'],
   'SON MAÇLAR': ['RECENT GAMES', 'LETZTE PARTIEN', 'ПОСЛЕДНИЕ ПАРТИИ'],
   'TUR ÖZETİ': ['ROUND SUMMARY', 'RUNDENÜBERSICHT', 'ИТОГИ РАУНДА'],
   'Tamam': ['OK', 'OK', 'ОК'],
-  'TÜM ZAMANLAR · İLK 100': ['ALL TIME · TOP 100', 'ALLE ZEITEN · TOP 100', 'ЗА ВСЁ ВРЕМЯ · ТОП-100'],
+  'TÜM ZAMANLAR · İLK 100': [
+    'ALL TIME · TOP 100',
+    'ALLE ZEITEN · TOP 100',
+    'ЗА ВСЁ ВРЕМЯ · ТОП-100'
+  ],
   'ÇEVRİMİÇİ OYUN': ['ONLINE PLAY', 'ONLINE SPIELEN', 'ОНЛАЙН-ИГРА'],
   'RAKİP GÜCÜ': ['OPPONENT STRENGTH', 'GEGNERSTÄRKE', 'СИЛА СОПЕРНИКА'],
-  'Taşları yeni öğrenenler için': ['For players learning the pieces', 'Für alle, die die Figuren lernen', 'Для тех, кто учит фигуры'],
+  'Taşları yeni öğrenenler için': [
+    'For players learning the pieces',
+    'Für alle, die die Figuren lernen',
+    'Для тех, кто учит фигуры'
+  ],
   'Acemi': ['Novice', 'Neuling', 'Новичок'],
-  'Basit taktikleri görür': ['Spots simple tactics', 'Erkennt einfache Taktiken', 'Видит простые тактики'],
+  'Basit taktikleri görür': [
+    'Spots simple tactics',
+    'Erkennt einfache Taktiken',
+    'Видит простые тактики'
+  ],
   'Kulüp oyuncusu': ['Club player', 'Vereinsspieler', 'Клубный игрок'],
-  'Açılışları bilir, hatayı affetmez': ['Knows openings, punishes slips', 'Kennt Eröffnungen, verzeiht nichts', 'Знает дебюты, не прощает ошибок'],
-  'Usta adayı': ['Candidate master', 'Anwärter auf den Meister', 'Кандидат в мастера'],
-  'Planlı oynar, baskı kurar': ['Plays with a plan and presses', 'Spielt planvoll und setzt unter Druck', 'Играет по плану и давит'],
+  'Açılışları bilir, hatayı affetmez': [
+    'Knows openings, punishes slips',
+    'Kennt Eröffnungen, verzeiht nichts',
+    'Знает дебюты, не прощает ошибок'
+  ],
+  'Usta adayı': [
+    'Candidate master',
+    'Anwärter auf den Meister',
+    'Кандидат в мастера'
+  ],
+  'Planlı oynar, baskı kurar': [
+    'Plays with a plan and presses',
+    'Spielt planvoll und setzt unter Druck',
+    'Играет по плану и давит'
+  ],
   'Usta': ['Master', 'Meister', 'Мастер'],
-  'Küçük hataları cezalandırır': ['Punishes small mistakes', 'Bestraft kleine Fehler', 'Наказывает за мелкие ошибки'],
+  'Küçük hataları cezalandırır': [
+    'Punishes small mistakes',
+    'Bestraft kleine Fehler',
+    'Наказывает за мелкие ошибки'
+  ],
   'Büyükusta': ['Grandmaster', 'Großmeister', 'Гроссмейстер'],
-  'Neredeyse kusursuz': ['Close to flawless', 'Nahezu fehlerfrei', 'Почти безупречно'],
+  'Neredeyse kusursuz': [
+    'Close to flawless',
+    'Nahezu fehlerfrei',
+    'Почти безупречно'
+  ],
   'Sınırsız': ['Unlimited', 'Unbegrenzt', 'Без ограничений'],
-  'Motorun tam gücü': ['The engine at full strength', 'Die Engine mit voller Stärke', 'Движок на полной силе'],
+  'Motorun tam gücü': [
+    'The engine at full strength',
+    'Die Engine mit voller Stärke',
+    'Движок на полной силе'
+  ],
   "Tahta": ["Board", "Brett", "Доска"],
   "Taşlar": ["Pieces", "Figuren", "Фигуры"],
   "Giriş yap veya hesap oluştur": [
@@ -147,38 +224,6 @@ const translations = <String, List<String>>{
     "One game analysis is free each day.",
     "Eine Spielanalyse ist täglich kostenlos.",
     "Один анализ партии в день доступен бесплатно."
-  ],
-  'ROK ve uygulamaya bağlı Stockfish motoru GPL-3.0-or-later altında dağıtılır.':
-      [
-    'ROK and its linked Stockfish engine are distributed under GPL-3.0-or-later.',
-    'ROK und die eingebundene Stockfish-Engine werden unter GPL-3.0-or-later vertrieben.',
-    'ROK и связанный с ним движок Stockfish распространяются по лицензии GPL-3.0-or-later.'
-  ],
-  'Kaynağı inceleme, değiştirme ve aynı lisansla yeniden dağıtma hakkına sahipsin. Yazılım herhangi bir garanti olmadan sunulur.':
-      [
-    'You may inspect, modify, and redistribute the source under the same license. The software is provided without warranty.',
-    'Du darfst den Quellcode prüfen, ändern und unter derselben Lizenz weitergeben. Die Software wird ohne Gewährleistung bereitgestellt.',
-    'Вы можете изучать, изменять и распространять исходный код по той же лицензии. Программа предоставляется без гарантий.'
-  ],
-  'Kaynak revizyonu': [
-    'Source revision',
-    'Quellcode-Revision',
-    'Ревизия исходного кода'
-  ],
-  'Tam kaynak kodunu aç': [
-    'Open complete source code',
-    'Vollständigen Quellcode öffnen',
-    'Открыть полный исходный код'
-  ],
-  'GPL-3.0 lisansını görüntüle': [
-    'View GPL-3.0 license',
-    'GPL-3.0-Lizenz anzeigen',
-    'Открыть лицензию GPL-3.0'
-  ],
-  'Bildirimler yükleniyor…': [
-    'Loading notices…',
-    'Hinweise werden geladen…',
-    'Загрузка уведомлений…'
   ],
   'Gizlilik Politikası': [
     'Privacy Policy',
@@ -356,12 +401,6 @@ const translations = <String, List<String>>{
     'Engine evaluation unavailable',
     'Engine-Bewertung nicht verfügbar',
     'Оценка движка недоступна'
-  ],
-  'Stockfish güç ayarıdır; online rating ile eşdeğer değildir. Mevcut oyun sıfırlanır.':
-      [
-    'Stockfish strength, not your online rating. This resets the current game.',
-    'Stockfish-Spielstärke, nicht deine Online-Wertung. Die laufende Partie wird zurückgesetzt.',
-    'Сила Stockfish, не ваш онлайн-рейтинг. Текущая партия будет сброшена.'
   ],
   'Kısa motor analizi tahminidir. “En iyi” motorun ilk tercihidir; parlak hamle/feda tespiti değildir.':
       [
@@ -556,11 +595,7 @@ const translations = <String, List<String>>{
     'Нет друзей или ожидающих запросов.'
   ],
   '10 bulmaca': ['10 puzzles', '10 Aufgaben', '10 задач'],
-  'Sıra tabanlı rekabet': [
-    'head to head',
-    'Duell Zug um Zug',
-    'ход за ходом'
-  ],
+  'Sıra tabanlı rekabet': ['head to head', 'Duell Zug um Zug', 'ход за ходом'],
   'Dereceli çevrimiçi eşleşme': [
     'Rated online matchmaking',
     'Gewertete Online-Partie',
@@ -849,16 +884,6 @@ const translations = <String, List<String>>{
     'Freunde, Anfragen und Einladungen verwalten',
     'Друзья, запросы и приглашения'
   ],
-  'Açık kaynak lisansları': [
-    'Open-source licenses',
-    'Open-Source-Lizenzen',
-    'Лицензии открытого ПО'
-  ],
-  'Stockfish ve kullanılan kütüphaneler': [
-    'Stockfish and libraries',
-    'Stockfish und Bibliotheken',
-    'Stockfish и библиотеки'
-  ],
   'Dil': ['Language', 'Sprache', 'Язык'],
   'Cihaz dili': ['Device language', 'Gerätesprache', 'Язык устройства'],
   'Reklam gizlilik tercihleri': [
@@ -870,11 +895,6 @@ const translations = <String, List<String>>{
     'Manage consent',
     'Einwilligung verwalten',
     'Управление согласием'
-  ],
-  'Stockfish gücü': [
-    'Stockfish strength',
-    'Stockfish-Spielstärke',
-    'Сила Stockfish'
   ],
   'Motor güç ayarıdır; online rating ile eşdeğer değildir.': [
     'Engine strength, not an online rating.',
@@ -892,7 +912,92 @@ const translations = <String, List<String>>{
     'Motorstärke. Die untersten Stufen haben keine Wertung. Die laufende Partie wird zurückgesetzt.',
     'Сила движка. У нижних уровней нет рейтинга. Текущая партия сбрасывается.'
   ],
-  // The rungs below Stockfish's rating floor. A word stands where a number
+  'Oynarken hamleni sorabilir, maç bitince partiyi hamle hamle motora inceletebilirsin.':
+      [
+    'Ask about a move while you play, and have the engine walk the finished game move by move.',
+    'Frage während der Partie nach einem Zug und lass die Engine die fertige Partie Zug für Zug durchgehen.',
+    'Спросите о ходе по ходу партии, а после разберите её движком ход за ходом.'
+  ],
+  'Bulmaca': ['Puzzles', 'Aufgaben', 'Задачи'],
+  'Lisanslar': ['Licenses', 'Lizenzen', 'Лицензии'],
+  'Sıralamayı görmek ve puan kazanmak için giriş yap.': [
+    'Sign in to see the rankings and earn a rating.',
+    'Melde dich an, um die Rangliste zu sehen und eine Wertung zu bekommen.',
+    'Войдите, чтобы видеть рейтинг и получить свой.'
+  ],
+  'Arkadaş eklemek ve onları maça davet etmek için giriş yap.': [
+    'Sign in to add friends and invite them to a game.',
+    'Melde dich an, um Freunde hinzuzufügen und zu einer Partie einzuladen.',
+    'Войдите, чтобы добавлять друзей и приглашать их на партию.'
+  ],
+  'Ana sayfa': ['Home', 'Start', 'Главная'],
+  'Tüm süreler': ['All time controls', 'Alle Bedenkzeiten', 'Все контроли'],
+  'Tek hamlede mat. Görebiliyor musun?': [
+    'Mate in one. Can you see it?',
+    'Matt in einem Zug. Siehst du es?',
+    'Мат в один ход. Видите его?'
+  ],
+  'Vezirini ver, iki hamlede mat et.': [
+    'Give up your queen and mate in two.',
+    'Opfere die Dame und setze in zwei Zügen matt.',
+    'Отдайте ферзя и поставьте мат в два хода.'
+  ],
+  'Morphy bu matı operada buldu. Sıra sende.': [
+    'Morphy found this at the opera. Your turn.',
+    'Morphy fand das in der Oper. Jetzt du.',
+    'Морфи нашёл это в опере. Ваша очередь.'
+  ],
+  'Bu değil. Bir daha bak.': [
+    'Not that one. Look again.',
+    'Der ist es nicht. Schau noch mal hin.',
+    'Не этот ход. Посмотрите ещё раз.'
+  ],
+  'İpucu: işaretli taşla oyna.': [
+    'Hint: move the marked piece.',
+    'Tipp: Zieh die markierte Figur.',
+    'Подсказка: ходите отмеченной фигурой.'
+  ],
+  'Giriş yap, seviyene göre bulmacalar gelsin, çözdükçe puanın artsın.': [
+    'Sign in for puzzles at your level and a rating that grows as you solve.',
+    'Melde dich an: Aufgaben auf deinem Niveau und eine Wertung, die mitwächst.',
+    'Войдите: задачи вашего уровня и рейтинг, который растёт с каждым решением.'
+  ],
+  'Bugünün bulmacası hazır. Giriş yap, her gün çözüp serini büyüt.': [
+    'Today\'s puzzle is ready. Sign in, solve one a day and grow your streak.',
+    'Die heutige Aufgabe ist da. Melde dich an und baue jeden Tag deine Serie aus.',
+    'Задача дня готова. Войдите, решайте каждый день и растите серию.'
+  ],
+  'Beyaz oynar': ['White to move', 'Weiß am Zug', 'Ход белых'],
+  'Şah mat!': ['Checkmate!', 'Schachmatt!', 'Мат!'],
+  'Reklam izle, bir hak kazan': [
+    'Watch an ad for one more',
+    'Werbung ansehen, einmal mehr nutzen',
+    'Посмотреть рекламу и получить ещё одну'
+  ],
+  'Şu an gösterilecek reklam yok. Biraz sonra tekrar dene.': [
+    'No ad is available right now. Try again in a little while.',
+    'Gerade ist keine Werbung verfügbar. Versuche es später noch einmal.',
+    'Сейчас нет доступной рекламы. Попробуйте чуть позже.'
+  ],
+  'Reklamsız oyna': [
+    'Play without ads',
+    'Ohne Werbung spielen',
+    'Играть без рекламы'
+  ],
+  'Maç aralarında reklam görmezsin.': [
+    'No ads between games.',
+    'Keine Werbung zwischen den Partien.',
+    'Никакой рекламы между партиями.'
+  ],
+  'Reklamlar': ['Ads', 'Werbung', 'Реклама'],
+  'var': ['yes', 'ja', 'есть'],
+  'yok': ['none', 'keine', 'нет'],
+  'Abonelik, ROK’un geliştirilmeye devam etmesini sağlar.': [
+    'Your subscription keeps ROK in development.',
+    'Dein Abo hält die Weiterentwicklung von ROK am Laufen.',
+    'Подписка помогает развивать ROK.'
+  ],
+  // The rungs below the lowest rating. A word stands where a number
   // would be, so no language promises a rating we have not measured.
   'Kolay': ['Easy', 'Leicht', 'Лёгкий'],
   'Devam': ['Continue', 'Weiter', 'Далее'],
@@ -943,7 +1048,11 @@ const translations = <String, List<String>>{
     'Не теряй серию · Напомнить вечером?'
   ],
   'Hatırlat': ['Remind me', 'Erinnern', 'Напомнить'],
-  'Akşam hatırlat': ['Remind me tonight', 'Abends erinnern', 'Напомнить вечером'],
+  'Akşam hatırlat': [
+    'Remind me tonight',
+    'Abends erinnern',
+    'Напомнить вечером'
+  ],
   'Bulmaca hatırlatıcısı': [
     'Puzzle reminder',
     'Rätsel-Erinnerung',
@@ -992,7 +1101,11 @@ const translations = <String, List<String>>{
   'Menüye dön': ['Back to menu', 'Zum Menü', 'В меню'],
   'Tahtaya dön': ['Back to board', 'Zum Brett', 'К доске'],
   'Tahtayı incele': ['Review board', 'Brett ansehen', 'Просмотреть доску'],
-  'Hatalarımı göster': ['Show my mistakes', 'Meine Fehler zeigen', 'Показать мои ошибки'],
+  'Hatalarımı göster': [
+    'Show my mistakes',
+    'Meine Fehler zeigen',
+    'Показать мои ошибки'
+  ],
   'Motor analizi': ['Engine analysis', 'Motoranalyse', 'Анализ движком'],
   'Maç inceleme': ['Game review', 'Partieanalyse', 'Анализ партии'],
   'Başlangıç konumu': [
@@ -1078,6 +1191,28 @@ const translations = <String, List<String>>{
   'Tahtayı çevir': ['Flip board', 'Brett drehen', 'Перевернуть доску'],
   'PGN panoya kopyalandı': ['PGN copied', 'PGN kopiert', 'PGN скопирован'],
   'Oda kur': ['Create room', 'Raum erstellen', 'Создать комнату'],
+  'PSÇPCCP': ['MTWTFSS', 'MDMDFSS', 'ПВСЧПСВ'],
+  'gün seri': ['day streak', 'Tage Serie', 'дней подряд'],
+  'Seviyene göre taktik': [
+    'Tactics at your level',
+    'Taktik auf deinem Niveau',
+    'Тактика вашего уровня'
+  ],
+  'Bire bir yarış': ['Head to head', 'Kopf an Kopf', 'Один на один'],
+  'Devam eden maç': ['Game in progress', 'Laufende Partie', 'Текущая партия'],
+  'Rakip gücü': ['Opponent strength', 'Gegnerstärke', 'Сила соперника'],
+  'Nasıl oynayalım?': ['How shall we play?', 'Wie spielen wir?', 'Как играем?'],
+  'Diğer modlar': ['More ways to play', 'Weitere Modi', 'Другие режимы'],
+  'Seri kur': ['Build a streak', 'Serie aufbauen', 'Начните серию'],
+  'Giriş yapmadın': ['Not signed in', 'Nicht angemeldet', 'Вход не выполнен'],
+  'Uygulama': ['App', 'App', 'Приложение'],
+  'Hakkında': ['About', 'Info', 'О приложении'],
+  'Dil, tahta görünümü, ses ve hatırlatıcı': ['Language, board look, sound and reminder', 'Sprache, Brett, Ton und Erinnerung', 'Язык, доска, звук и напоминание'],
+  'Kodla davet et': [
+    'Invite with a code',
+    'Per Code einladen',
+    'Пригласить по коду'
+  ],
   'Kodla katıl': ['Join with code', 'Mit Code beitreten', 'Войти по коду'],
   'Davet kodu oluştur': [
     'Create invite code',
@@ -1137,11 +1272,6 @@ const translations = <String, List<String>>{
   'Çözümü göster': ['Show solution', 'Lösung zeigen', 'Показать решение'],
   'Geç': ['Skip', 'Überspringen', 'Пропустить'],
   'Sonraki bulmaca': ['Next puzzle', 'Nächste Aufgabe', 'Следующая задача'],
-  'Bulmacalar için giriş yap': [
-    'Sign in for puzzles',
-    'Für Aufgaben anmelden',
-    'Войдите для решения задач'
-  ],
   'Tur özeti': ['Round summary', 'Rundenübersicht', 'Итоги раундов'],
   'Bu turu geç (0 puan)': [
     'Skip round (0 points)',
@@ -1201,11 +1331,6 @@ const translations = <String, List<String>>{
     'Jeden Tag eine neue Aufgabe · Baue eine Serie auf',
     'Новая задача каждый день · Соберите серию'
   ],
-  'Günlük bulmaca için giriş yap': [
-    'Sign in for the daily puzzle',
-    'Für die Tagesaufgabe anmelden',
-    'Войдите, чтобы решать задачу дня'
-  ],
   'Günlük bulmaca yüklenemedi. Bağlantını kontrol edip tekrar dene.': [
     'Could not load the daily puzzle. Check your connection and try again.',
     'Die Tagesaufgabe konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.',
@@ -1259,7 +1384,8 @@ const translations = <String, List<String>>{
     'Unbegrenzter Assistent, unbegrenzte Analyse',
     'Безлимитный помощник и анализ'
   ],
-  'Günlük sınır olmadan oyna, her maçını motorla incele ve gelişimini hızlandır.': [
+  'Günlük sınır olmadan oyna, her maçını motorla incele ve gelişimini hızlandır.':
+      [
     'Play without a daily limit, review every game with the engine, and improve faster.',
     'Spiele ohne Tageslimit, analysiere jede Partie mit der Engine und verbessere dich schneller.',
     'Играйте без дневного лимита, разбирайте каждую партию движком и растите быстрее.'
@@ -1295,14 +1421,13 @@ const translations = <String, List<String>>{
     'Entwicklung unterstützen',
     'Поддержите разработку'
   ],
-  'ROK reklamsız. Abonelik, geliştirilmeye devam etmesini sağlar.': [
-    'ROK has no ads. Subscriptions are what keep it being built.',
-    'ROK hat keine Werbung. Abonnements halten die Entwicklung am Laufen.',
-    'В ROK нет рекламы. Подписки позволяют продолжать разработку.'
-  ],
   'Ücretsiz': ['Free', 'Kostenlos', 'Бесплатно'],
   'Premium': ['Premium', 'Premium', 'Premium'],
-  'Asistanlı maç': ['Assisted games', 'Partien mit Assistent', 'Партии с помощником'],
+  'Asistanlı maç': [
+    'Assisted games',
+    'Partien mit Assistent',
+    'Партии с помощником'
+  ],
   'Maç analizi': ['Game analysis', 'Partieanalyse', 'Анализ партии'],
   'Tüm tahta ve taş temaları': [
     'All board and piece themes',
@@ -1383,27 +1508,23 @@ const translations = <String, List<String>>{
   'Ayarlar': ['Settings', 'Einstellungen', 'Настройки'],
   'Atla': ['Skip', 'Überspringen', 'Пропустить'],
   'Hoş geldin': ['Welcome', 'Willkommen', 'Добро пожаловать'],
-  'Satranç oyna, çalış ve gelişimini takip et. Reklam yok, oyunu bölen hiçbir şey yok.': [
-    'Play chess, study it, and watch yourself improve. No ads, nothing that interrupts a game.',
-    'Schach spielen, üben und besser werden. Keine Werbung, nichts, was eine Partie unterbricht.',
-    'Играйте в шахматы, занимайтесь и растите. Без рекламы и без помех во время партии.'
+  'Satranç oyna, çalış ve gelişimini takip et.': [
+    'Play chess, study it, and watch yourself improve.',
+    'Schach spielen, üben und besser werden.',
+    'Играйте в шахматы, занимайтесь и растите.'
   ],
   'Yanında bir asistan': [
     'An assistant at your side',
     'Ein Assistent an deiner Seite',
     'Помощник рядом с вами'
   ],
-  'Oynarken hamleni sorabilir, maç bitince partiyi hamle hamle motora inceletebilirsin. Motor Stockfish.': [
-    'Ask about a move while you play, and have the engine walk the finished game move by move. The engine is Stockfish.',
-    'Frage während der Partie nach einem Zug und lass die Engine die fertige Partie Zug für Zug durchgehen. Die Engine ist Stockfish.',
-    'Спросите о ходе по ходу партии, а после — разберите её движком ход за ходом. Движок — Stockfish.'
-  ],
   'Her gün yeni bulmaca': [
     'A new puzzle every day',
     'Jeden Tag ein neues Rätsel',
     'Новая задача каждый день'
   ],
-  'Günlük bulmacayı çöz, serini büyüt. Arkadaşınla bulmaca düellosu da yapabilirsin.': [
+  'Günlük bulmacayı çöz, serini büyüt. Arkadaşınla bulmaca düellosu da yapabilirsin.':
+      [
     'Solve the daily puzzle and build your streak. You can duel a friend at puzzles too.',
     'Löse das Tagesrätsel und baue deine Serie aus. Du kannst dich auch mit Freunden im Rätselduell messen.',
     'Решайте задачу дня и наращивайте серию. А ещё можно устроить дуэль с другом.'
@@ -1413,7 +1534,8 @@ const translations = <String, List<String>>{
     'Online, wenn du so weit bist',
     'Онлайн, когда захотите'
   ],
-  'Bilgisayara karşı oynamak ve bulmacalar için hesap gerekmez. Hesap, çevrimiçi maç ve arkadaşlar için.': [
+  'Bilgisayara karşı oynamak ve bulmacalar için hesap gerekmez. Hesap, çevrimiçi maç ve arkadaşlar için.':
+      [
     'Playing the engine and solving puzzles need no account. One is for online games and friends.',
     'Für Partien gegen die Engine und für Rätsel brauchst du kein Konto. Eines ist für Online-Partien und Freunde.',
     'Для игры с движком и задач аккаунт не нужен. Он нужен для онлайн-партий и друзей.'
@@ -1424,7 +1546,8 @@ const translations = <String, List<String>>{
     'Alle Bretter und alle Figuren',
     'Все доски и все фигуры'
   ],
-  'Obsidyen, lav, art deco ve dövme metal tahtalar ile eşlik eden taş takımları.': [
+  'Obsidyen, lav, art deco ve dövme metal tahtalar ile eşlik eden taş takımları.':
+      [
     'Obsidian, lava, art deco and brushed metal boards, with the sets that match them.',
     'Obsidian, Lava, Art déco und gebürstetes Metall — mit den passenden Figuren.',
     'Обсидиан, лава, ар-деко и шлифованный металл — с подходящими фигурами.'
@@ -1513,7 +1636,11 @@ const translations = <String, List<String>>{
   'Seviye': ['Level', 'Stufe', 'Уровень'],
   'Pat': ['Stalemate', 'Patt', 'Пат'],
   'KAPAT': ['CLOSE', 'SCHLIESSEN', 'ЗАКРЫТЬ'],
-  'GELEN İSTEKLER': ['INCOMING REQUESTS', 'EINGEHENDE ANFRAGEN', 'ВХОДЯЩИЕ ЗАПРОСЫ'],
+  'GELEN İSTEKLER': [
+    'INCOMING REQUESTS',
+    'EINGEHENDE ANFRAGEN',
+    'ВХОДЯЩИЕ ЗАПРОСЫ'
+  ],
   'ARKADAŞLARIM': ['MY FRIENDS', 'MEINE FREUNDE', 'МОИ ДРУЗЬЯ'],
   'GÖNDERİLEN İSTEKLER': [
     'SENT REQUESTS',
@@ -1521,11 +1648,7 @@ const translations = <String, List<String>>{
     'ОТПРАВЛЕННЫЕ ЗАПРОСЫ'
   ],
   'RÖVANŞ': ['REMATCH', 'REVANCHE', 'РЕВАНШ'],
-  'RÖVANŞI KABUL ET': [
-    'ACCEPT REMATCH',
-    'REVANCHE ANNEHMEN',
-    'ПРИНЯТЬ РЕВАНШ'
-  ],
+  'RÖVANŞI KABUL ET': ['ACCEPT REMATCH', 'REVANCHE ANNEHMEN', 'ПРИНЯТЬ РЕВАНШ'],
   'RAKİBİN YANITI BEKLENİYOR': [
     'WAITING FOR YOUR OPPONENT',
     'WARTEN AUF DEN GEGNER',
@@ -1546,11 +1669,6 @@ const translations = <String, List<String>>{
   'HESAP OLUŞTUR': ['CREATE ACCOUNT', 'KONTO ERSTELLEN', 'СОЗДАТЬ АККАУНТ'],
   'GİRİŞ YAP': ['SIGN IN', 'ANMELDEN', 'ВОЙТИ'],
   'KAYIT OL': ['SIGN UP', 'REGISTRIEREN', 'РЕГИСТРАЦИЯ'],
-  'Premium henüz satışa açılmadı. O zamana kadar asistan ve analiz günde bir kez herkese açık.': [
-    'Premium is not on sale yet. Until then the assistant and analysis are free once a day for everyone.',
-    'Premium ist noch nicht im Verkauf. Bis dahin sind Assistent und Analyse einmal täglich für alle kostenlos.',
-    'Premium пока не продаётся. До тех пор помощник и анализ доступны всем раз в день.'
-  ],
   'piyon': ['pawn', 'Bauer', 'пешка'],
   'at': ['knight', 'Springer', 'конь'],
   'fil': ['bishop', 'Läufer', 'слон'],

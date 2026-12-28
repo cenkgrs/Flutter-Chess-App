@@ -61,9 +61,11 @@ class ChessEngine {
     Chess position, {
     Future<List<String>> Function(String fen)? line,
   }) async {
-    final engineLine = line == null ? const <String>[] : await _line(line, position);
-    final move = _fromUci(position, engineLine.isEmpty ? null : engineLine.first) ??
-        await choose(position, Difficulty.hard);
+    final engineLine =
+        line == null ? const <String>[] : await _line(line, position);
+    final move =
+        _fromUci(position, engineLine.isEmpty ? null : engineLine.first) ??
+            await choose(position, Difficulty.hard);
     if (move == null) return null;
     final before = position.get(move.toAlgebraic);
     final copy = position.copy()..move(move);

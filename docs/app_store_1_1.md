@@ -121,31 +121,19 @@ Telefonda oynanınca fark edildi, testlerle değil.
 **English (U.S.):**
 
 ```
-SEE WHERE IT WENT WRONG
-After a loss or a draw, one tap now shows your mistakes. The engine goes
-through the game straight away and marks your best moves, your inaccuracies
-and your blunders. The first analysis of the day is free.
+Lost a game? Tap "Show my mistakes" and see where it went wrong, move by
+move.
 
-ALSO
-A few words that were still in Turkish, on the welcome screen, in settings
-and next to the easy levels, now follow your language.
-If the computer does not answer, the board now says so and lets you retry.
+Small fixes.
 ```
 
 **Türkçe:**
 
 ```
-NEREDE HATA YAPTIĞINI GÖR
-Kaybettiğin ya da berabere kaldığın oyundan sonra tek dokunuşla hatalarını
-gör. Motor oyunu hemen baştan sona inceliyor; en iyi hamlelerini,
-isabetsizliklerini ve büyük hatalarını işaretliyor. Günün ilk analizi
-ücretsiz.
+Oyunu mu kaybettin? "Hatalarımı göster"e dokun, nerede hata yaptığını
+hamle hamle gör.
 
-AYRICA
-Karşılama ekranında, ayarlarda ve kolay seviyelerin yanında başka dillerde
-de Türkçe kalan birkaç kelime düzeltildi.
-Bilgisayar cevap vermezse tahta artık bunu söylüyor ve tekrar denemeni
-sağlıyor.
+Küçük düzeltmeler.
 ```
 
 Mağaza görselleri de bu sürümle değişiyor: `store/marketing/01`–`05`,
@@ -160,3 +148,29 @@ başlamıyordu: açılan ekranda aynı isimli düğmeye bir daha basmak gerekiyo
 
 Aynı hafta biten oyunların dikkat çeken bir kısmı berabereydi. `game_finished`
 artık sebebi (`reason`) ve patı kimin yaptığını (`by`) da yazıyor.
+
+## 1.4 — What's New
+
+**English (U.S.):**
+
+```
+Used up today's analysis or assisted game? Watch a short ad and get one
+more.
+
+ROK now shows an ad between some games against the computer. Premium has no
+ads.
+
+New chess engine.
+```
+
+**Türkçe:**
+
+```
+Günlük analiz ya da asistan hakkın bitti mi? Kısa bir reklam izle, bir hak
+daha kazan.
+
+Bilgisayara karşı bazı maçların arasında artık reklam çıkıyor. Premium'da
+reklam yok.
+
+Satranç motoru yenilendi.
+```

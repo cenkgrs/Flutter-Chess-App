@@ -30,7 +30,9 @@ enum AnalyticsEvent {
   subscriptionStarted('subscription_started'),
   subscriptionRestored('subscription_restored'),
   themeChanged('theme_changed'),
-  pieceSetChanged('piece_set_changed');
+  pieceSetChanged('piece_set_changed'),
+  adShown('ad_shown'),
+  adReward('ad_reward');
 
   const AnalyticsEvent(this.name);
 

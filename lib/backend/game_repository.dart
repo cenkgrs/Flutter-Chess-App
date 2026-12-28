@@ -180,7 +180,7 @@ class GameRepository {
 /// silently backwards.
 List<Map<String, dynamic>> movesInPlayOrder(List<Map<String, dynamic>> rows) {
   final ordered = [...rows];
-  ordered.sort((a, b) => ((a['ply'] as num?) ?? 0).compareTo(
-      (b['ply'] as num?) ?? 0));
+  ordered.sort(
+      (a, b) => ((a['ply'] as num?) ?? 0).compareTo((b['ply'] as num?) ?? 0));
   return ordered;
 }

@@ -45,7 +45,7 @@ void main() {
       'theme_changed',
       'piece_set_changed',
     ]));
-    expect(names, hasLength(11));
+    expect(names, hasLength(13));
   });
 
   test('the client never sends a user id; the database decides', () async {

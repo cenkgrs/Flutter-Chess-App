@@ -1,4 +1,5 @@
 import '../backend/analytics.dart';
+import '../ads/ads.dart';
 import '../backend/rating_prompt.dart';
 import 'dart:async';
 import '../widgets/assistant_strip.dart';
@@ -16,7 +17,7 @@ import 'package:chess/chess.dart' as c;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'engine.dart';
-import 'stockfish_engine.dart';
+import 'device_engine.dart';
 import 'engine_strength.dart';
 import '../screens/profile_screen.dart';
 import '../widgets/board_annotations.dart';
@@ -41,6 +42,7 @@ class PlayScreen extends StatefulWidget {
   /// Injected by tests in place of the Supabase allowance calls.
   final DailyFeatureLimits? limits;
   final String? initialFen;
+
   /// [elo] is the strength the caller already asked for; without it the
   /// question is asked here.
   static Future<void> launch(BuildContext context,
@@ -50,8 +52,7 @@ class PlayScreen extends StatefulWidget {
     await Navigator.push(
         context,
         MaterialPageRoute(
-            builder: (_) =>
-                PlayScreen(initialFen: fen, initialElo: strength)));
+            builder: (_) => PlayScreen(initialFen: fen, initialElo: strength)));
   }
 
   /// Asks which opponent to face. The engine's own range is 1320-3190; the
@@ -130,7 +131,6 @@ class _PlayScreenState extends State<PlayScreen> {
     }
   }
 
-
   @override
   void initState() {
     super.initState();
@@ -156,6 +156,7 @@ class _PlayScreenState extends State<PlayScreen> {
   void announceResult() {
     if (!mounted || !ended || resultShown) return;
     resultShown = true;
+    unawaited(Ads.instance.gameFinished());
     final won = !resigned && game.in_checkmate && game.turn != human;
     AnalyticsService.instance.log(AnalyticsEvent.gameFinished, metadata: {
       'mode': widget.assistantMode ? 'assistant' : 'offline',
@@ -220,7 +221,8 @@ class _PlayScreenState extends State<PlayScreen> {
   /// from the result dialog, where the position is still the final one.
   Future<void> shareResult(bool won) async {
     final drawn = !resigned && !game.in_checkmate;
-    final winner = won ? human : (human == c.Color.WHITE ? c.Color.BLACK : c.Color.WHITE);
+    final winner =
+        won ? human : (human == c.Color.WHITE ? c.Color.BLACK : c.Color.WHITE);
     await shareMatch(
       context,
       fen: game.fen,
@@ -266,7 +268,14 @@ class _PlayScreenState extends State<PlayScreen> {
 
   // maybePop would be caught by this screen's own PopScope; leaving on
   // purpose should not have to answer the guard meant for stray swipes.
-  void leaveCompletedGame() => Navigator.of(context).pop();
+  Future<void> leaveCompletedGame() async {
+    if (_leaving) return;
+    _leaving = true;
+    await Ads.instance.betweenGames();
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  bool _leaving = false;
 
   /// Why a drawn game was drawn, for analytics. A stalemate also says who gave
   /// it: a player who keeps stalemating the computer is winning and cannot
@@ -423,7 +432,7 @@ class _PlayScreenState extends State<PlayScreen> {
                         DropdownButton<int>(
                             isExpanded: true,
                             value: nextDifficulty,
-                            // The rungs below Stockfish's floor have no rating
+                            // The rungs below 1320 have no rating
                             // to print, so every row is named instead and the
                             // rated ones carry their number alongside.
                             items: engineStrengths
@@ -469,6 +478,10 @@ class _PlayScreenState extends State<PlayScreen> {
           limits: widget.limits)) {
         return;
       }
+      if (!mounted) return;
+    }
+    if (ended) {
+      await Ads.instance.betweenGames();
       if (!mounted) return;
     }
     setState(() {
@@ -617,14 +630,14 @@ class _PlayScreenState extends State<PlayScreen> {
                                   fontWeight: FontWeight.bold))
                           : error != null
                               ? _RetryIndicator(message: error!, onRetry: ai)
-                          : premove != null
-                              ? PremoveIndicator(
-                                  move: premove!,
-                                  onCancel: () =>
-                                      setState(() => premove = null))
-                              : showTurn
-                                  ? const _TurnIndicator()
-                                  : null,
+                              : premove != null
+                                  ? PremoveIndicator(
+                                      move: premove!,
+                                      onCancel: () =>
+                                          setState(() => premove = null))
+                                  : showTurn
+                                      ? const _TurnIndicator()
+                                      : null,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -748,8 +761,8 @@ class _PlayScreenState extends State<PlayScreen> {
         }
         if (!mounted || ticket != generation) return;
         assistantClaimed = true;
-        AnalyticsService.instance.log(AnalyticsEvent.assistantUsed,
-            metadata: {'mode': 'offline'});
+        AnalyticsService.instance
+            .log(AnalyticsEvent.assistantUsed, metadata: {'mode': 'offline'});
       }
       final fen = game.fen;
       // The assistant asks the same engine the opponent uses, but without
@@ -816,188 +829,179 @@ class _PlayScreenState extends State<PlayScreen> {
   Widget boardWidget() => RokBoardFrame(
         child: LayoutBuilder(builder: (context, boardBox) {
           String squareAt(Offset position) {
-                final column =
-                    (position.dx / (boardBox.maxWidth / 8)).floor().clamp(0, 7);
-                final row = (position.dy / (boardBox.maxHeight / 8))
-                    .floor()
-                    .clamp(0, 7);
-                final displayIndex = row * 8 + column;
-                final index = flipped ? 63 - displayIndex : displayIndex;
-                return '${'abcdefgh'[index % 8]}${8 - index ~/ 8}';
-              }
+            final column =
+                (position.dx / (boardBox.maxWidth / 8)).floor().clamp(0, 7);
+            final row =
+                (position.dy / (boardBox.maxHeight / 8)).floor().clamp(0, 7);
+            final displayIndex = row * 8 + column;
+            final index = flipped ? 63 - displayIndex : displayIndex;
+            return '${'abcdefgh'[index % 8]}${8 - index ~/ 8}';
+          }
 
-              return Listener(
-                onPointerDown: (event) {
-                  if (event.buttons != 1) return;
-                  final square = squareAt(event.localPosition);
-                  moveAnimation.clearSkip();
-                  if (!ended && game.get(square)?.color == human) {
-                    setState(() {
-                      dragFrom = square;
-                      dragPosition = event.localPosition;
-                    });
-                  }
-                },
-                onPointerMove: (event) {
-                  if (dragFrom != null) {
-                    setState(() => dragPosition = event.localPosition);
-                  }
-                },
-                onPointerCancel: (_) {
-                  if (dragFrom != null) {
-                    setState(() {
-                      dragFrom = null;
-                      dragPosition = null;
-                    });
-                  }
-                },
-                onPointerUp: (event) async {
-                  final from = dragFrom;
-                  setState(() {
-                    dragFrom = null;
-                    dragPosition = null;
-                  });
-                  if (from == null || ended) {
-                    return;
-                  }
-                  if (event.localPosition.dx < 0 ||
-                      event.localPosition.dy < 0 ||
-                      event.localPosition.dx >= boardBox.maxWidth ||
-                      event.localPosition.dy >= boardBox.maxHeight) {
-                    return;
-                  }
-                  final to = squareAt(event.localPosition);
-                  if (from == to) return;
-                  if (thinking || game.turn != human) {
-                    selected = from;
-                    queuePremove(to);
-                    return;
-                  }
-                  setState(() {
-                    selected = from;
-                    targets = game.generate_moves({'square': from});
-                  });
-                  moveAnimation.skipNextTo(to);
-                  await tap(to);
-                },
-                child: Stack(children: [
-                  AnimatedBoardPieces(
-                    position: boardPosition(game),
-                    flipped: flipped,
-                    controller: moveAnimation,
-                    pieceBuilder: (square) => _piece(game.get(square)!),
-                    capturedPieceBuilder: _piece,
-                    builder: (context, hidden) => GridView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 64,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 8,
-                      ),
-                      itemBuilder: (context, i) {
-                        final index = flipped ? 63 - i : i;
-                        final file = index % 8, rank = 8 - index ~/ 8;
-                        final square = '${'abcdefgh'[file]}$rank';
-                        final piece = game.get(square);
-                        final legal =
-                            targets.any((m) => m.toAlgebraic == square);
-                        final recent = last?.fromAlgebraic == square ||
-                            last?.toAlgebraic == square;
-                        final check = piece?.type == c.PieceType.KING &&
-                            piece?.color == game.turn &&
-                            game.in_check;
-                        final isLight = (index ~/ 8 + file).isEven;
-                        final skin = boardSkin;
-                        final base = skin.base(isLight);
-                        final overlay = check
-                            ? skin.checkOverlay
-                            : selected == square
-                                ? skin.selectedOverlay
-                                : premove?.from == square ||
-                                        premove?.to == square
-                                    ? skin.premoveOverlay
-                                    : recent
-                                        ? skin.lastMove
-                                        : Colors.transparent;
-                        return Semantics(
-                            label:
-                                '$square ${piece == null ? 'boş' : '${piece.color == c.Color.WHITE ? 'beyaz' : 'siyah'} ${piece.type.name}'}',
-                            button: true,
-                            child: GestureDetector(
-                              key: ValueKey('square-$square'),
-                              onTap: () => tap(square),
-                              child: BoardSquareSurface(
-                                  skin: skin,
-                                  isLight: isLight,
-                                  pieceIsLight: piece == null
-                                      ? null
-                                      : piece.color == c.Color.WHITE,
-                                  seed: index + (isLight ? 100 : 200),
-                                  base: base,
-                                  overlay: overlay,
-                                  child: Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        if (piece != null &&
-                                            !hidden.contains(square) &&
-                                            !(dragFrom == square &&
-                                                dragPosition != null))
-                                          _piece(piece),
-                                        if (legal)
-                                          Container(
-                                              width: piece == null ? 12 : null,
-                                              height: piece == null ? 12 : null,
-                                              margin: const EdgeInsets.all(2),
-                                              decoration: BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: piece == null
-                                                      ? skin.legalDot
-                                                      : null,
-                                                  border: piece != null
-                                                      ? Border.all(
-                                                          color: skin.legalRing,
-                                                          width: 3)
-                                                      : null)),
-                                        if (i % 8 == 0)
-                                          Positioned(
-                                              top: 2,
-                                              left: 3,
-                                              child: LText('$rank',
-                                                  style: TextStyle(
-                                                      fontSize: 10,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: skin
-                                                          .coordOn(isLight)))),
-                                        if (i >= 56)
-                                          Positioned(
-                                              bottom: 1,
-                                              right: 3,
-                                              child: LText('abcdefgh'[file],
-                                                  style: TextStyle(
-                                                      fontSize: 10,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: skin
-                                                          .coordOn(isLight)))),
-                                      ])),
-                            ));
-                      },
-                    ),
+          return Listener(
+            onPointerDown: (event) {
+              if (event.buttons != 1) return;
+              final square = squareAt(event.localPosition);
+              moveAnimation.clearSkip();
+              if (!ended && game.get(square)?.color == human) {
+                setState(() {
+                  dragFrom = square;
+                  dragPosition = event.localPosition;
+                });
+              }
+            },
+            onPointerMove: (event) {
+              if (dragFrom != null) {
+                setState(() => dragPosition = event.localPosition);
+              }
+            },
+            onPointerCancel: (_) {
+              if (dragFrom != null) {
+                setState(() {
+                  dragFrom = null;
+                  dragPosition = null;
+                });
+              }
+            },
+            onPointerUp: (event) async {
+              final from = dragFrom;
+              setState(() {
+                dragFrom = null;
+                dragPosition = null;
+              });
+              if (from == null || ended) {
+                return;
+              }
+              if (event.localPosition.dx < 0 ||
+                  event.localPosition.dy < 0 ||
+                  event.localPosition.dx >= boardBox.maxWidth ||
+                  event.localPosition.dy >= boardBox.maxHeight) {
+                return;
+              }
+              final to = squareAt(event.localPosition);
+              if (from == to) return;
+              if (thinking || game.turn != human) {
+                selected = from;
+                queuePremove(to);
+                return;
+              }
+              setState(() {
+                selected = from;
+                targets = game.generate_moves({'square': from});
+              });
+              moveAnimation.skipNextTo(to);
+              await tap(to);
+            },
+            child: Stack(children: [
+              AnimatedBoardPieces(
+                position: boardPosition(game),
+                flipped: flipped,
+                controller: moveAnimation,
+                pieceBuilder: (square) => _piece(game.get(square)!),
+                capturedPieceBuilder: _piece,
+                builder: (context, hidden) => GridView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 64,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 8,
                   ),
-                  if (dragFrom != null && dragPosition != null)
-                    Positioned(
-                      key: const ValueKey('dragged-piece'),
-                      left: dragPosition!.dx - boardBox.maxWidth / 16,
-                      top: dragPosition!.dy - boardBox.maxHeight / 16,
-                      width: boardBox.maxWidth / 8,
-                      height: boardBox.maxHeight / 8,
-                      child: IgnorePointer(
-                        child: _piece(game.get(dragFrom!)!),
-                      ),
-                    ),
-                ]),
-              );
+                  itemBuilder: (context, i) {
+                    final index = flipped ? 63 - i : i;
+                    final file = index % 8, rank = 8 - index ~/ 8;
+                    final square = '${'abcdefgh'[file]}$rank';
+                    final piece = game.get(square);
+                    final legal = targets.any((m) => m.toAlgebraic == square);
+                    final recent = last?.fromAlgebraic == square ||
+                        last?.toAlgebraic == square;
+                    final check = piece?.type == c.PieceType.KING &&
+                        piece?.color == game.turn &&
+                        game.in_check;
+                    final isLight = (index ~/ 8 + file).isEven;
+                    final skin = boardSkin;
+                    final base = skin.base(isLight);
+                    final overlay = check
+                        ? skin.checkOverlay
+                        : selected == square
+                            ? skin.selectedOverlay
+                            : premove?.from == square || premove?.to == square
+                                ? skin.premoveOverlay
+                                : recent
+                                    ? skin.lastMove
+                                    : Colors.transparent;
+                    return Semantics(
+                        label:
+                            '$square ${piece == null ? 'boş' : '${piece.color == c.Color.WHITE ? 'beyaz' : 'siyah'} ${piece.type.name}'}',
+                        button: true,
+                        child: GestureDetector(
+                          key: ValueKey('square-$square'),
+                          onTap: () => tap(square),
+                          child: BoardSquareSurface(
+                              skin: skin,
+                              isLight: isLight,
+                              pieceIsLight: piece == null
+                                  ? null
+                                  : piece.color == c.Color.WHITE,
+                              seed: index + (isLight ? 100 : 200),
+                              base: base,
+                              overlay: overlay,
+                              child:
+                                  Stack(alignment: Alignment.center, children: [
+                                if (piece != null &&
+                                    !hidden.contains(square) &&
+                                    !(dragFrom == square &&
+                                        dragPosition != null))
+                                  _piece(piece),
+                                if (legal)
+                                  Container(
+                                      width: piece == null ? 12 : null,
+                                      height: piece == null ? 12 : null,
+                                      margin: const EdgeInsets.all(2),
+                                      decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: piece == null
+                                              ? skin.legalDot
+                                              : null,
+                                          border: piece != null
+                                              ? Border.all(
+                                                  color: skin.legalRing,
+                                                  width: 3)
+                                              : null)),
+                                if (i % 8 == 0)
+                                  Positioned(
+                                      top: 2,
+                                      left: 3,
+                                      child: LText('$rank',
+                                          style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                              color: skin.coordOn(isLight)))),
+                                if (i >= 56)
+                                  Positioned(
+                                      bottom: 1,
+                                      right: 3,
+                                      child: LText('abcdefgh'[file],
+                                          style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w600,
+                                              color: skin.coordOn(isLight)))),
+                              ])),
+                        ));
+                  },
+                ),
+              ),
+              if (dragFrom != null && dragPosition != null)
+                Positioned(
+                  key: const ValueKey('dragged-piece'),
+                  left: dragPosition!.dx - boardBox.maxWidth / 16,
+                  top: dragPosition!.dy - boardBox.maxHeight / 16,
+                  width: boardBox.maxWidth / 8,
+                  height: boardBox.maxHeight / 8,
+                  child: IgnorePointer(
+                    child: _piece(game.get(dragFrom!)!),
+                  ),
+                ),
+            ]),
+          );
         }),
       );
 
@@ -1028,16 +1032,11 @@ class _PlayScreenState extends State<PlayScreen> {
         ),
         const SizedBox(height: 7),
         Row(children: [
-          const Icon(Icons.manage_search_rounded,
-              size: 30, color: rokBone),
+          const Icon(Icons.manage_search_rounded, size: 30, color: rokBone),
           const SizedBox(width: 9),
-          const LText('İNCELEME',
+          const LText('İnceleme',
               style: TextStyle(
-                  color: rokBone,
-                  fontFamily: 'serif',
-                  fontSize: 19,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700)),
+                  color: rokBone, fontSize: 19, fontWeight: FontWeight.w700)),
           const Spacer(),
           TextButton.icon(
             onPressed: () => Navigator.pop(sheetContext),
@@ -1053,8 +1052,7 @@ class _PlayScreenState extends State<PlayScreen> {
           const SizedBox(height: 9),
         ],
         Row(children: [
-          const Icon(Icons.receipt_long_outlined,
-              size: 23, color: rokBone),
+          const Icon(Icons.receipt_long_outlined, size: 23, color: rokBone),
           const SizedBox(width: 9),
           const Expanded(
             child: LText('Hamle geçmişi',
@@ -1204,25 +1202,18 @@ class _TurnIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xff684221),
-          borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: const Color(0xffd8aa5c)),
-          boxShadow: const [
-            BoxShadow(
-                color: Colors.black38, blurRadius: 8, offset: Offset(0, 3))
-          ],
+          color: rokSurface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xb3d9b77e)),
         ),
         child: const Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.circle, size: 8, color: Color(0xffffd889)),
-          SizedBox(width: 9),
+          Icon(Icons.circle, size: 8, color: rokBrass),
+          SizedBox(width: 8),
           LText('Sıra sende',
               style: TextStyle(
-                  color: Color(0xffffe2a9),
-                  fontFamily: 'serif',
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: .4)),
+                  color: rokBone, fontSize: 14, fontWeight: FontWeight.w700)),
         ]),
       );
 }
@@ -1232,32 +1223,18 @@ class _InspectionButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-              colors: [Color(0xff8b5c2d), Color(0xff573018)]),
-          borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: const Color(0xffd0a259)),
-          boxShadow: const [
-            BoxShadow(
-                color: Colors.black45, blurRadius: 11, offset: Offset(0, 5))
-          ],
+  Widget build(BuildContext context) => OutlinedButton.icon(
+        key: const ValueKey('inspection'),
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: rokSurface,
+          foregroundColor: rokBone,
+          side: const BorderSide(color: rokBorder),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
-        child: TextButton.icon(
-          key: const ValueKey('inspection'),
-          onPressed: onPressed,
-          style: TextButton.styleFrom(
-            foregroundColor: const Color(0xffffd991),
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
-          ),
-          icon: const Icon(Icons.manage_search_rounded, size: 22),
-          label: const LText('İNCELEME',
-              style: TextStyle(
-                  fontFamily: 'serif',
-                  fontSize: 13,
-                  letterSpacing: 1.3,
-                  fontWeight: FontWeight.w700)),
-        ),
+        icon:
+            const Icon(Icons.manage_search_rounded, size: 22, color: rokBrass),
+        label: const LText('İnceleme'),
       );
 }
 
@@ -1386,14 +1363,15 @@ class StrengthOptions extends StatelessWidget {
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
               decoration: BoxDecoration(
-                color: const Color(0xffd9b77e),
-                borderRadius: BorderRadius.circular(99),
+                color: rokSurface2,
+                borderRadius: BorderRadius.circular(8),
               ),
               child: LText(strengthBadge(strength),
                   style: const TextStyle(
-                      color: Color(0xff241a12),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700)),
+                      color: rokBrass,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: rokTabular)),
             ),
           );
         },
@@ -1409,9 +1387,8 @@ class _StrengthSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RokSheet(
         icon: Icons.memory_rounded,
-        title: 'RAKİP GÜCÜ',
+        title: 'Rakip gücü',
         note: strengthNote,
-        child: StrengthOptions(
-            onPick: (elo) => Navigator.pop(context, elo)),
+        child: StrengthOptions(onPick: (elo) => Navigator.pop(context, elo)),
       );
 }

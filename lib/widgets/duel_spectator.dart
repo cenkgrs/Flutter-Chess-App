@@ -15,7 +15,7 @@ import 'move_animation.dart';
 /// each turn belongs to one player, so nothing seen here is ever handed to
 /// the spectator later in the match.
 
-const _live = Color(0xff6fd38a);
+const _live = Color(0xffd9b77e);
 const _warn = Color(0xffe6ad45);
 const _danger = Color(0xffed5c59);
 
@@ -293,7 +293,10 @@ class _TurnScoreBurstState extends State<TurnScoreBurst>
             opacity: (1 - math.pow(t, 3)).toDouble().clamp(0.0, 1.0),
             child: Transform.translate(
               offset: Offset(0, -38 * t),
-              child: Transform.scale(scale: .7 + .5 * Curves.easeOutBack.transform(math.min(1, t * 2.2)), child: child),
+              child: Transform.scale(
+                  scale: .7 +
+                      .5 * Curves.easeOutBack.transform(math.min(1, t * 2.2)),
+                  child: child),
             ),
           );
         },
@@ -335,7 +338,8 @@ class DuelScoreboard extends StatelessWidget {
           _RollingScore(value: mine, highlight: leading == true),
           const Padding(
               padding: EdgeInsets.symmetric(horizontal: 6),
-              child: Text(':', style: TextStyle(color: Colors.white38, fontSize: 20))),
+              child: Text(':',
+                  style: TextStyle(color: Colors.white38, fontSize: 20))),
           _RollingScore(value: theirs, highlight: leading == false),
         ],
       );

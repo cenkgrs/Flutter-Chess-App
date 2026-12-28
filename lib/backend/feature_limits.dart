@@ -101,6 +101,34 @@ class DailyFeatureLimits {
 
   String _key(DailyFeature feature) => 'daily_feature_device_${feature.key}';
 
+  String _bonusKey(DailyFeature feature) =>
+      'daily_feature_bonus_${feature.key}';
+
+  /// One more use on top of the day's, earned by watching an ad. It is kept
+  /// until it is spent, so an ad watched before midnight is not wasted.
+  Future<void> grant(DailyFeature feature) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(
+        _bonusKey(feature), (prefs.getInt(_bonusKey(feature)) ?? 0) + 1);
+  }
+
+  Future<FeatureAllowance> _spendBonus(SharedPreferences prefs,
+      DailyFeature feature, FeatureAllowance refused) async {
+    final bonus = prefs.getInt(_bonusKey(feature)) ?? 0;
+    if (bonus < 1 || !await prefs.setInt(_bonusKey(feature), bonus - 1)) {
+      return refused;
+    }
+    return _withBonus(refused);
+  }
+
+  static FeatureAllowance _withBonus(FeatureAllowance refused) =>
+      FeatureAllowance(
+          allowed: true,
+          used: refused.used,
+          limit: refused.limit,
+          remaining: 0,
+          resetsAt: refused.resetsAt);
+
   FeatureAllowance _local(bool used) {
     final local = _now().toUtc().add(const Duration(hours: 3));
     final reset = DateTime.utc(local.year, local.month, local.day + 1)
@@ -124,7 +152,9 @@ class DailyFeatureLimits {
       if (await _premium()) return const FeatureAllowance.unlimited();
       final prefs = await SharedPreferences.getInstance();
       final day = _day();
-      if (prefs.getString(_key(feature)) == day) return _local(true);
+      if (prefs.getString(_key(feature)) == day) {
+        return await _spendBonus(prefs, feature, _local(true));
+      }
       FeatureAllowance? server;
       if (_signedIn()) {
         try {
@@ -138,6 +168,9 @@ class DailyFeatureLimits {
       // Also remember refusals: signing out cannot unlock an exhausted account.
       final saved = await prefs.setString(_key(feature), day);
       if (!saved) return _local(true);
+      if (server != null && !server.allowed) {
+        return await _spendBonus(prefs, feature, server);
+      }
       return server ??
           FeatureAllowance(
               allowed: true,
@@ -162,7 +195,7 @@ class DailyFeatureLimits {
       for (final f in DailyFeature.values)
         f: _local(prefs.getString(_key(f)) == _day())
     };
-    if (!_signedIn()) return local;
+    if (!_signedIn()) return _addBonuses(prefs, local);
     try {
       final row = await _rpc('daily_feature_status', const {})
           .timeout(const Duration(seconds: 8));
@@ -176,6 +209,14 @@ class DailyFeatureLimits {
         if (local[feature]!.allowed) local[feature] = server;
       }
     } catch (_) {}
-    return local;
+    return _addBonuses(prefs, local);
   }
+
+  Map<DailyFeature, FeatureAllowance> _addBonuses(SharedPreferences prefs,
+          Map<DailyFeature, FeatureAllowance> status) =>
+      status.map((feature, allowance) => MapEntry(
+          feature,
+          !allowance.allowed && (prefs.getInt(_bonusKey(feature)) ?? 0) > 0
+              ? _withBonus(allowance)
+              : allowance));
 }

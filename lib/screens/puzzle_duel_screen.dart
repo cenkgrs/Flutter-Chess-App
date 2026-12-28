@@ -1,6 +1,7 @@
+import '../widgets/rok_kit.dart';
 import '../theme/board_theme.dart';
 import '../l10n/app_language.dart';
-import '../widgets/rok_style.dart';
+import '../widgets/brass_button.dart';
 import 'dart:async';
 import 'package:chess/chess.dart' as c;
 import 'package:flutter/material.dart';
@@ -40,6 +41,7 @@ class _PuzzleDuelScreenState extends State<PuzzleDuelScreen> {
   Map<String, dynamic>? _burst;
   bool _burstMine = false;
   Timer? _burstTimer;
+
   /// Rounds already in `history`; -1 until the first state arrives, so
   /// resuming a match in progress does not replay every past round.
   int _roundsSeen = -1;
@@ -154,7 +156,7 @@ class _PuzzleDuelScreenState extends State<PuzzleDuelScreen> {
                       'Sen ${s['score']} — ${s['opponent_score']} ${s['opponent']}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: rokBone, fontSize: 20)),
-                  const Divider(height: 28, color: Color(0xff686966)),
+                  const Divider(height: 28, color: Color(0xff6d6356)),
                   LText(
                       'Rating değişimi: ${s['delta']} · Yeni rating: ${(s['rating'] as num) + (s['delta'] as num)}',
                       textAlign: TextAlign.center,
@@ -171,11 +173,11 @@ class _PuzzleDuelScreenState extends State<PuzzleDuelScreen> {
                 : () => _checkRematch(request: true),
             icon: const Icon(Icons.replay),
             label: LText(_rematch?['incoming'] == true
-                ? 'RÖVANŞI KABUL ET'
+                ? 'Rövanşı kabul et'
                 : _rematch?['status'] == 'pending'
-                    ? 'RAKİBİN YANITI BEKLENİYOR'
-                    : 'RÖVANŞ')),
-        TextButton(onPressed: _leave, child: const LText('MENÜYE DÖN')),
+                    ? 'Rakibin yanıtı bekleniyor'
+                    : 'Rövanş')),
+        TextButton(onPressed: _leave, child: const LText('Menüye dön')),
         const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: LText('TUR ÖZETİ',
@@ -404,16 +406,14 @@ class _PuzzleDuelScreenState extends State<PuzzleDuelScreen> {
     final steps =
         ((mine ? s['steps'] : s['opponent_steps']) as num?)?.toInt() ?? 0;
     return Row(children: [
-      DuelClockRing(
-          secondsLeft: (s['seconds_left'] as num?)?.toInt() ?? 0),
+      DuelClockRing(secondsLeft: (s['seconds_left'] as num?)?.toInt() ?? 0),
       const SizedBox(width: 14),
       Expanded(
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              LText(
-                  mine ? 'Sıra sende' : 'Rakibin çözüyor',
+              LText(mine ? 'Sıra sende' : 'Rakibin çözüyor',
                   style: const TextStyle(
                       color: Colors.white,
                       fontSize: 19,
@@ -567,12 +567,7 @@ class _PuzzleDuelScreenState extends State<PuzzleDuelScreen> {
   Widget _lobby() => RokScaffold(
         backgroundColor: const Color(0xff32180d),
         body: DecoratedBox(
-          decoration: const BoxDecoration(
-              image: DecorationImage(
-                  image: AssetImage('lib/images/wood/background.png'),
-                  fit: BoxFit.cover,
-                  colorFilter:
-                      ColorFilter.mode(Color(0x40000000), BlendMode.darken))),
+          decoration: rokWood,
           child: SafeArea(
               child: LayoutBuilder(
                   builder: (context, constraints) => SingleChildScrollView(
@@ -604,28 +599,23 @@ class _PuzzleDuelScreenState extends State<PuzzleDuelScreen> {
                                               strokeWidth: 3))
                                     else
                                       const Icon(Icons.bolt_outlined,
-                                          color: Color(0xfff3eee7), size: 64),
+                                          color: rokBrass, size: 64),
                                     const SizedBox(height: 30),
                                     LText(
                                         _error != null
-                                            ? 'BAĞLANTI KURULAMADI'
+                                            ? 'Bağlantı kurulamadı'
                                             : _searching
-                                                ? 'RAKİP ARANIYOR'
-                                                : 'BULMACA DÜELLOSU',
+                                                ? 'Rakip aranıyor'
+                                                : 'Bulmaca Düellosu',
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                            color: Color(0xfff3eee7),
-                                            fontSize: 23,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 1.8)),
+                                        style: RokText.title),
                                     const SizedBox(height: 10),
                                     LText(
                                         _error ??
                                             'Kişi başı 10 bulmaca · 20 tur',
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                            color: Color(0xffb9aea5),
-                                            fontSize: 17)),
+                                        style: RokText.body
+                                            .copyWith(fontSize: 15.5)),
                                     const SizedBox(height: 24),
                                     LText('Rekabetçi rating: ${_rating ?? '—'}',
                                         style: const TextStyle(
@@ -640,18 +630,24 @@ class _PuzzleDuelScreenState extends State<PuzzleDuelScreen> {
                                             height: 1.7)),
                                     const SizedBox(height: 24),
                                     const Spacer(),
-                                    OutlinedButton(
-                                        onPressed: _searching ? _leave : _start,
-                                        style: OutlinedButton.styleFrom(
-                                            minimumSize:
-                                                const Size.fromHeight(52),
-                                            foregroundColor:
-                                                const Color(0xfff3eee7),
-                                            side: const BorderSide(
-                                                color: Color(0x99f3eee7))),
-                                        child: LText(_searching
-                                            ? 'ARAMAYI İPTAL ET'
-                                            : 'RAKİP ARA')),
+                                    _searching
+                                        ? OutlinedButton(
+                                            onPressed: _leave,
+                                            style: OutlinedButton.styleFrom(
+                                                minimumSize:
+                                                    const Size.fromHeight(52),
+                                                foregroundColor:
+                                                    const Color(0xfff3eee7),
+                                                side: const BorderSide(
+                                                    color: Color(0xff8b7966)),
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            14))),
+                                            child:
+                                                const LText('Aramayı iptal et'))
+                                        : BrassButton(
+                                            label: 'Rakip ara', onTap: _start),
                                   ]))),
                         ),
                       ))),
@@ -681,10 +677,10 @@ class _PuzzleDuelScreenState extends State<PuzzleDuelScreen> {
         child: s == null
             ? _lobby()
             : RokScaffold(
-                backgroundColor: const Color(0xff202120),
+                backgroundColor: const Color(0xff2a1a10),
                 appBar: AppBar(
                     title: const LText('Bulmaca Düellosu'),
-                    backgroundColor: const Color(0xff202120),
+                    backgroundColor: const Color(0xff2a1a10),
                     foregroundColor: Colors.white,
                     leading: IconButton(
                         onPressed: _leave, icon: const Icon(Icons.arrow_back)),
@@ -717,12 +713,11 @@ class _PuzzleDuelScreenState extends State<PuzzleDuelScreen> {
                         if (board != null)
                           AspectRatio(
                               aspectRatio: 1,
-                              child: RokBoardFrame(
-                                  child: _board(board, flipped)))
+                              child:
+                                  RokBoardFrame(child: _board(board, flipped)))
                         else if (watched != null)
                           SpectatorBoard(
-                              board: watched,
-                              controller: _spectateAnimation)
+                              board: watched, controller: _spectateAnimation)
                         else
                           _waitingPlaceholder(),
                         if (_burst != null)

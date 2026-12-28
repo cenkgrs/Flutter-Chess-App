@@ -1,3 +1,4 @@
+import '../widgets/rok_kit.dart';
 import '../l10n/app_language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -6,7 +7,6 @@ import '../backend/friend_repository.dart';
 import '../online/time_control.dart';
 import 'online_game_screen.dart';
 import 'puzzle_duel_screen.dart';
-import '../widgets/rok_style.dart';
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key, this.repository});
@@ -129,10 +129,13 @@ class _FriendsScreenState extends State<FriendsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  const Icon(Icons.person_outline),
+                  const RokIconBox(Icons.person_outline_rounded, size: 36),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(person['username'] as String)),
-                  if (accepted) const Icon(Icons.check_circle_outline)
+                  Expanded(
+                      child: Text(person['username'] as String,
+                          style: RokText.label)),
+                  if (accepted)
+                    const Icon(Icons.check_circle_outline, color: rokBrass)
                 ]),
                 if (!accepted)
                   Wrap(
@@ -159,7 +162,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
         context: context,
         builder: (ctx) => SafeArea(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const ListTile(title: LText('OYUNA DAVET ET')),
+              const ListTile(title: LText('Oyuna davet et')),
               ListTile(
                   leading: const Icon(Icons.castle_outlined),
                   title: const LText('Satranç'),
@@ -248,11 +251,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
 
   @override
   Widget build(BuildContext context) => Theme(
-        data: rokTheme().copyWith(
-            scaffoldBackgroundColor: const Color(0xff202120),
-            colorScheme: const ColorScheme.dark(
-                primary: Color(0xfff3eee7), surface: Color(0xff2b2c2b)),
-            appBarTheme: const AppBarTheme(backgroundColor: Color(0xff202120))),
+        data: rokTheme(),
         child: Scaffold(
           extendBodyBehindAppBar: true,
           appBar: AppBar(
@@ -263,11 +262,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
               foregroundColor: const Color(0xfff3eee7),
               systemOverlayStyle: SystemUiOverlayStyle.light
                   .copyWith(statusBarColor: Colors.transparent),
-              title: const LText('ARKADAŞLAR',
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.8)),
+              title: const LText('Arkadaşlar'),
               actions: [
                 IconButton(
                     onPressed: _load,
@@ -275,16 +270,10 @@ class _FriendsScreenState extends State<FriendsScreen> {
                     tooltip: tr(context, 'Yenile'))
               ]),
           body: DecoratedBox(
-              decoration: const BoxDecoration(
-                  image: DecorationImage(
-                image: AssetImage('lib/images/wood/background.png'),
-                fit: BoxFit.cover,
-                colorFilter:
-                    ColorFilter.mode(Color(0x40000000), BlendMode.darken),
-              )),
+              decoration: rokWood,
               child: SafeArea(
                   child: Padding(
-                      padding: const EdgeInsets.only(top: kToolbarHeight),
+                      padding: EdgeInsets.zero,
                       child: RefreshIndicator(
                           onRefresh: _load,
                           child: ListView(
@@ -369,11 +358,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
                                   ('GÖNDERİLEN İSTEKLER', 'outgoing')
                                 ]) ...[
                                   Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 16),
-                                      child: LText(section.$1,
-                                          style: const TextStyle(
-                                              letterSpacing: 1.5))),
+                                      padding: const EdgeInsets.only(top: 10),
+                                      child: RokOverline(section.$1)),
                                   ..._friends
                                       .where((f) => section.$2 == 'accepted'
                                           ? f['status'] == 'accepted'

@@ -1,3 +1,4 @@
+import '../widgets/rok_kit.dart';
 import '../l10n/app_language.dart';
 import 'dart:async';
 
@@ -110,14 +111,7 @@ class _MatchmakingScreenState extends State<MatchmakingScreen> {
         child: Scaffold(
           backgroundColor: const Color(0xff32180d),
           body: DecoratedBox(
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage('lib/images/wood/background.png'),
-                fit: BoxFit.cover,
-                colorFilter:
-                    ColorFilter.mode(Color(0x40000000), BlendMode.darken),
-              ),
-            ),
+            decoration: rokWood,
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -149,27 +143,19 @@ class _MatchmakingScreenState extends State<MatchmakingScreen> {
                     const SizedBox(height: 30),
                     LText(
                       _error != null
-                          ? 'BAĞLANTI KURULAMADI'
+                          ? 'Bağlantı kurulamadı'
                           : _gameId != null
-                              ? 'RAKİP BULUNDU'
-                              : 'RAKİP ARANIYOR',
+                              ? 'Rakip bulundu'
+                              : 'Rakip aranıyor',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Color(0xfff3eee7),
-                        fontSize: 23,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.8,
-                      ),
+                      style: RokText.title,
                     ),
                     const SizedBox(height: 10),
                     LText(
                       _error ??
                           '${widget.control.pool.label} · ${widget.control.label}',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Color(0xffb9aea5),
-                        fontSize: 17,
-                      ),
+                      style: RokText.body.copyWith(fontSize: 15.5),
                     ),
                     if (_gameId != null) ...[
                       const SizedBox(height: 18),
@@ -197,10 +183,12 @@ class _MatchmakingScreenState extends State<MatchmakingScreen> {
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                         foregroundColor: const Color(0xfff3eee7),
-                        side: const BorderSide(color: Color(0x99f3eee7)),
+                        side: const BorderSide(color: Color(0xff8b7966)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14)),
                       ),
                       child:
-                          LText(_gameId == null ? 'ARAMAYI İPTAL ET' : 'KAPAT'),
+                          LText(_gameId == null ? 'Aramayı iptal et' : 'Kapat'),
                     ),
                   ],
                 ),

@@ -3,25 +3,32 @@
 Bu dosya App Store Connect'te **şu an duran** metinleri tutar. Uygulamanın ne
 topladığı değiştiğinde App Privacy bölümü de güncellenmeli.
 
-8 Aralık 2026'da gerçek ASC içeriğiyle eşitlendi: buradaki 1.0 açıklaması hiç
+28 Aralık 2026'da 1.3'te girilen metinlerle eşitlendi. 1.4 ile girilecekler de
+işlendi: App Privacy tablosu, inceleme notu, Premium paragrafındaki reklam
+cümlesi ve anahtar kelimelerde `stockfish` yerine `offline`.
+
+8 Aralık 2026'da gerçek ASC içeriğiyle eşitlenmişti: buradaki 1.0 açıklaması hiç
 yayına girmemiş bir taslaktı ve 1.1 hazırlanırken karışıklığa yol açtı. Bir
 alanı ASC'de değiştirirsen burayı da değiştir; ayrışırlarsa ASC doğrudur.
 
 ## App Privacy
 
-Apple'ın sorduğu her kalem, uygulamanın gerçekten yazdığı veriden çıkarıldı.
-Hepsi hesaba bağlı (**Linked to You**), çünkü satırlar `auth.uid()` ile
-ilişkilendiriliyor. Hiçbiri izleme (**Tracking**) için kullanılmıyor — üçüncü
-tarafa veri verilmiyor, reklam ağı yok. "Used for Tracking" sorusuna her
-kalemde **hayır**.
+1.3 ve öncesinde izleme yoktu. **1.4 ile değişiyor, build gönderilmeden önce
+App Privacy güncellenmeli.** Kalemler Google'ın AdMob için yayımladığı listeden
+çıkarıldı; göndermeden önce güncel hâline bak:
+https://developers.google.com/admob/ios/privacy/data-disclosure
 
-| Kategori | Kalem | Amaç | Bağlı mı |
-|---|---|---|---|
-| Contact Info | Email Address | App Functionality | Evet |
-| Identifiers | User ID | App Functionality, Analytics | Evet |
-| Usage Data | Product Interaction | Analytics | Evet |
-| User Content | Gameplay Content | App Functionality | Evet |
-| Purchases | Purchase History | Analytics | Evet |
+| Kategori | Kalem | Amaç | Bağlı mı | İzleme |
+|---|---|---|---|---|
+| Contact Info | Email Address | App Functionality | Evet | Hayır |
+| Identifiers | User ID | App Functionality, Analytics | Evet | Hayır |
+| Identifiers | Device ID | Third-Party Advertising, Analytics | Evet | **Evet** |
+| Location | Coarse Location | Third-Party Advertising | Evet | **Evet** |
+| Usage Data | Product Interaction | Analytics, Third-Party Advertising | Evet | **Evet** |
+| Usage Data | Advertising Data | Third-Party Advertising | Evet | **Evet** |
+| Diagnostics | Crash Data, Performance Data | Analytics, Third-Party Advertising | Evet | Hayır |
+| User Content | Gameplay Content | App Functionality | Evet | Hayır |
+| Purchases | Purchase History | Analytics | Evet | Hayır |
 
 Neyin nereden geldiği:
 
@@ -36,9 +43,8 @@ Neyin nereden geldiği:
 - **Purchases** — abonelik başladığında/geri yüklendiğinde bir olay satırı
   yazılıyor. Fiyat, kart veya makbuz bilgisi tutulmuyor; ödemeyi Apple işliyor.
 
-Toplanmayanlar — bu kalemlerde **hayır** işaretle: konum, kişiler, fotoğraf,
-sağlık, finans bilgisi, hassas veri, arama geçmişi, tanılama/çökme kaydı,
-reklam verisi. Uygulamada reklam SDK'sı ve çökme raporlama aracı yok.
+Toplanmayanlar — bu kalemlerde **hayır** işaretle: kesin konum, kişiler,
+fotoğraf, sağlık, finans bilgisi, hassas veri, arama geçmişi.
 
 ## App Review Information
 
@@ -51,20 +57,25 @@ Build yüklenip işlenmeden bu bölüm görünmez. Göründüğünde:
 
 ```
 ROK is a chess app. Most of it works without an account: play against the
-engine, puzzles, daily puzzle, board and piece themes.
+engine, the in-game assistant, post-game analysis, and board and piece themes.
 
-An account is required for online play, friend rooms, puzzle duels and the
-rating boards. Please use the demo account above.
+An account is required for puzzles, online play, friend rooms, puzzle duels
+and the rating boards. Please use the demo account above.
 
-ROK Premium removes the daily limit on the in-game assistant and on post-game
-analysis, and unlocks four of the nine boards and four of the nine piece
-sets. A signed-in free user gets one assisted game and one analysis per day;
-guests are not limited. The subscription is reached from the menu button at
-the top right of the home screen, then "ROK Premium".
+New in 1.4: the app shows ads through Google AdMob to players without ROK
+Premium. One may appear after a finished game against the computer, starting
+from the third game. The App Tracking Transparency prompt appears once, after
+the second finished game. To see it quickly, start a game against the computer,
+tap Review, then Resign, and return to the menu, twice. The app works the same if tracking is refused.
 
-The chess engine is Stockfish, licensed under GPL-3.0-or-later. The licence
-notice and a link to the exact source revision of this build are in the app
-under Settings > Open source.
+Without Premium, every user gets one assisted game and one analysis per day,
+and can watch a rewarded ad for one more. ROK Premium removes the ads and the
+daily limit, and unlocks four of the nine boards and four of the nine piece
+sets. It is reached from the menu button at the top right of the home screen,
+then "ROK Premium".
+
+The chess engine is Patricia, used under the MIT license. Notices are in the
+app under Settings > Licenses.
 ```
 
 Notun içindeki yol tarifleri arayüz değiştikçe eskiyor. 1.1'de ikisi birden
@@ -82,7 +93,7 @@ metni girilmedi; girilmezse Apple İngilizce'yi gösterir.
 ### English (U.S.) — primary
 
 **Name (30):** ROK Chess
-**Subtitle (30):** Play, learn, solve, duel
+**Subtitle (30):** Play, Solve, Improve
 
 **Promotional Text (170):**
 ```
@@ -94,15 +105,14 @@ clock, daily puzzles, puzzle duels, and nine board and piece sets to play on.
 ```
 Play chess your way with ROK Chess.
 
-Challenge players online, continue interrupted matches without losing your
-position, and improve your game through puzzles and competitive puzzle duels.
+Challenge players online and improve your game through puzzles and
+competitive puzzle duels.
 
 FEATURES
 
-• Play online chess with reliable match recovery
-• Continue active games after reconnecting
+• Play rated games online
 • Solve chess puzzles and compete in puzzle duels
-• Practice against the computer
+• Play the computer at any level, from your first game to full strength
 • Get guidance from the built-in chess assistant
 • Use premoves for faster online play
 • Draw arrows and mark squares on the board
@@ -110,15 +120,15 @@ FEATURES
 • Play on nine boards and nine piece sets
 • Share a finished game as a picture with its moves
 • Choose from English, Turkish, German, and Russian
-• Review your games and track your progress
+• See your mistakes after every game, move by move
 
 Whether you want a quick match, focused puzzle practice, or a deeper look at
 your position, ROK Chess keeps everything in one clean chess experience.
 
 ROK PREMIUM
-Free accounts get one assisted game and one game review per day. ROK Premium
-makes both unlimited and unlocks four of the nine boards and four of the nine
-piece sets. Available monthly or yearly. Payment is charged to your Apple
+Without Premium you get one assisted game and one game review per day. ROK
+Premium makes both unlimited, removes the ads and unlocks four of the nine
+boards and four of the nine piece sets. Available monthly or yearly. Payment is charged to your Apple
 Account at confirmation of purchase. The subscription renews automatically
 unless cancelled at least 24 hours before the end of the current period;
 manage or cancel it in your Apple Account settings.
@@ -129,7 +139,7 @@ Privacy Policy: https://cenkgrs.github.io/rok-site/privacy.html
 
 **Keywords (100):**
 ```
-puzzle,tactics,board game,strategy,online,duel,stockfish,endgame,coach,blitz,elo,rating
+puzzle,tactics,board game,strategy,online,duel,offline,endgame,coach,blitz,elo,rating
 ```
 
 `chess` bilerek yok: Apple uygulama adını zaten indeksliyor ve ad "ROK Chess".
@@ -154,23 +164,23 @@ dilden türetiliyor; dile özel girilen yalnızca description ve keywords.
 
 **Promotional Text (170):**
 ```
-Hamleyi adıyla söyleyen bir oyun içi asistan. Her saat için puan tablosu,
-günlük bulmacalar, bulmaca düellosu ve dokuz tahta ile taş seti.
+Oyunda hangi hamleyi neden oynaman gerektiğini söyleyen bir asistan. Her tempo
+için ayrı sıralama, günlük bulmaca, bulmaca düellosu, dokuz tahta ve dokuz taş
+seti.
 ```
 
 **Description:**
 ```
 ROK Chess ile satrancı kendi tarzında oyna.
 
-Çevrimiçi rakiplere meydan oku, kesilen maçlara konumunu kaybetmeden devam
-et, bulmacalar ve bulmaca düellolarıyla oyununu geliştir.
+Çevrimiçi rakiplere meydan oku, bulmacalar ve bulmaca düellolarıyla oyununu
+geliştir.
 
 ÖZELLİKLER
 
-• Bağlantı koptuğunda maçı kaybettirmeyen çevrimiçi satranç
-• Yeniden bağlandığında kaldığı yerden süren oyunlar
+• Çevrimiçi dereceli oyunlar
 • Satranç bulmacaları ve bulmaca düelloları
-• Bilgisayara karşı alıştırma
+• İlk oyunundan motorun tam gücüne kadar her seviyede bilgisayara karşı oyna
 • Yerleşik satranç asistanından yol gösterme
 • Çevrimiçi oyunda hız kazandıran ön hamle
 • Tahtaya ok çizme ve kare işaretleme
@@ -178,15 +188,15 @@ et, bulmacalar ve bulmaca düellolarıyla oyununu geliştir.
 • Dokuz tahta ve dokuz taş seti
 • Biten maçı resim olarak ve hamleleriyle paylaşma
 • Türkçe, İngilizce, Almanca ve Rusça
-• Maçlarını inceleme ve gelişimini takip etme
+• Her oyundan sonra hatalarını hamle hamle gör
 
 Hızlı bir maç, odaklı bir bulmaca çalışması ya da konumuna daha derin bir
 bakış — ROK Chess hepsini tek bir sade satranç deneyiminde tutuyor.
 
 ROK PREMIUM
-Ücretsiz hesaplar günde bir asistanlı maç ve bir maç incelemesi yapabilir.
-ROK Premium ikisini de sınırsız yapar, ayrıca dokuz tahtanın dördünü ve dokuz
-taş setinin dördünü açar. Aylık ve yıllık seçenekler var. Ödeme, satın alma
+Premium olmadan günde bir asistanlı maç ve bir maç incelemesi yapabilirsin.
+ROK Premium ikisini de sınırsız yapar, reklamları kaldırır, ayrıca dokuz
+tahtanın dördünü ve dokuz taş setinin dördünü açar. Aylık ve yıllık seçenekler var. Ödeme, satın alma
 onaylandığında Apple Hesabından tahsil edilir. Abonelik, dönem bitiminden en
 az 24 saat önce iptal edilmedikçe otomatik yenilenir; Apple Hesap ayarlarından
 yönetebilir veya iptal edebilirsin.

@@ -1,7 +1,7 @@
 name: chess_puzzle_app
 description: ROK online chess application.
 publish_to: 'none'
-version: 1.3.0+6
+version: 1.4.0+7
 
 environment:
   sdk: '>=3.0.0-229.0.dev <4.0.0'
@@ -12,8 +12,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   chess: ^0.8.1
-  stockfish:
-    path: third_party/stockfish
+  patricia:
+    path: third_party/patricia
   flutter:
     sdk: flutter
   http: ^0.13.5
@@ -26,6 +26,8 @@ dependencies:
   timezone: ^0.9.4
   flutter_timezone: ^5.1.1
   share_plus: ^12.0.2
+  google_mobile_ads: ^9.3.0
+  app_tracking_transparency: ^2.0.7
 
 
 dev_dependencies:
@@ -39,8 +41,6 @@ flutter:
 
   assets:
     - COPYING.md
-    - STOCKFISH_NOTICES.md
-    - third_party/stockfish/LICENSE
     - lib/images/
     - lib/images/wood/
     - assets/audio/
@@ -52,6 +52,21 @@ flutter:
     - assets/pieces/art_deco/
     - assets/pieces/minimal_matte/
     - assets/pieces/ice_lava/
+    - assets/fonts/Manrope-OFL.txt
+
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope-ExtraBold.ttf
+          weight: 800
 
 flutter_launcher_icons:
   android: "ic_launcher_rok"

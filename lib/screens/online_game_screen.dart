@@ -466,14 +466,7 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
   Widget _scaffold(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xff3b1e0f),
         body: DecoratedBox(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage('lib/images/wood/background.png'),
-              fit: BoxFit.cover,
-              colorFilter:
-                  ColorFilter.mode(Color(0x18000000), BlendMode.darken),
-            ),
-          ),
+          decoration: rokWood,
           child: SafeArea(
             child: _row == null
                 ? Center(
@@ -516,7 +509,7 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                                           move: _premove!,
                                           onCancel: () =>
                                               setState(() => _premove = null))
-                                      : const LText('ÇEVRİMİÇİ OYUN',
+                                      : const LText('Çevrimiçi oyun',
                                           style: TextStyle(
                                               color: Color(0xfff3eee7),
                                               fontSize: 13,
@@ -594,157 +587,155 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
 
   Widget _board() => RokBoardFrame(
         child: LayoutBuilder(
-            builder: (context, boardBox) {
-              String squareAt(Offset position) {
-                final column =
-                    (position.dx / (boardBox.maxWidth / 8)).floor().clamp(0, 7);
-                final row = (position.dy / (boardBox.maxHeight / 8))
-                    .floor()
-                    .clamp(0, 7);
-                final displayIndex = row * 8 + column;
-                final index = _flipped ? 63 - displayIndex : displayIndex;
-                return '${'abcdefgh'[index % 8]}${8 - index ~/ 8}';
-              }
+          builder: (context, boardBox) {
+            String squareAt(Offset position) {
+              final column =
+                  (position.dx / (boardBox.maxWidth / 8)).floor().clamp(0, 7);
+              final row =
+                  (position.dy / (boardBox.maxHeight / 8)).floor().clamp(0, 7);
+              final displayIndex = row * 8 + column;
+              final index = _flipped ? 63 - displayIndex : displayIndex;
+              return '${'abcdefgh'[index % 8]}${8 - index ~/ 8}';
+            }
 
-              return Listener(
-                onPointerDown: (event) {
-                  if (event.buttons != 1) return;
-                  final square = squareAt(event.localPosition);
-                  final mine = _isWhite ? c.Color.WHITE : c.Color.BLACK;
-                  _moveAnimation.clearSkip();
-                  if (_row?['status'] == 'active' &&
-                      !_sending &&
-                      _game.get(square)?.color == mine) {
-                    setState(() {
-                      _dragFrom = square;
-                    });
-                    _dragPosition.value = event.localPosition;
-                  }
-                },
-                onPointerMove: (event) {
-                  if (_dragFrom != null) {
-                    _dragPosition.value = event.localPosition;
-                  }
-                },
-                onPointerCancel: (_) {
-                  if (_dragFrom != null) {
-                    _dragPosition.value = null;
-                    setState(() {
-                      _dragFrom = null;
-                    });
-                  }
-                },
-                onPointerUp: (event) {
-                  final from = _dragFrom;
+            return Listener(
+              onPointerDown: (event) {
+                if (event.buttons != 1) return;
+                final square = squareAt(event.localPosition);
+                final mine = _isWhite ? c.Color.WHITE : c.Color.BLACK;
+                _moveAnimation.clearSkip();
+                if (_row?['status'] == 'active' &&
+                    !_sending &&
+                    _game.get(square)?.color == mine) {
+                  setState(() {
+                    _dragFrom = square;
+                  });
+                  _dragPosition.value = event.localPosition;
+                }
+              },
+              onPointerMove: (event) {
+                if (_dragFrom != null) {
+                  _dragPosition.value = event.localPosition;
+                }
+              },
+              onPointerCancel: (_) {
+                if (_dragFrom != null) {
                   _dragPosition.value = null;
                   setState(() {
                     _dragFrom = null;
                   });
-                  if (from == null || _sending) return;
-                  if (event.localPosition.dx < 0 ||
-                      event.localPosition.dy < 0 ||
-                      event.localPosition.dx >= boardBox.maxWidth ||
-                      event.localPosition.dy >= boardBox.maxHeight) {
-                    return;
-                  }
-                  final to = squareAt(event.localPosition);
-                  if (from == to) return;
-                  if (!_myTurn) {
-                    _selected = from;
-                    _queuePremove(to);
-                    return;
-                  }
-                  setState(() {
-                    _selected = from;
-                    _targets = _game.generate_moves({'square': from});
-                  });
-                  _moveAnimation.skipNextTo(to);
-                  _tap(to);
-                },
-                child: Stack(children: [
-                  AnimatedBoardPieces(
-                    position: boardPosition(_game),
-                    flipped: _flipped,
-                    controller: _moveAnimation,
-                    pieceBuilder: (square) => _piece(_game.get(square)!),
-                    capturedPieceBuilder: _piece,
-                    builder: (context, hidden) => GridView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 64,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 8),
-                      itemBuilder: (context, displayIndex) {
-                        final index =
-                            _flipped ? 63 - displayIndex : displayIndex;
-                        final file = index % 8;
-                        final rank = 8 - index ~/ 8;
-                        final square = '${'abcdefgh'[file]}$rank';
-                        final piece = _game.get(square);
-                        final light = (index ~/ 8 + file).isEven;
-                        final legal =
-                            _targets.any((move) => move.toAlgebraic == square);
-                        return GestureDetector(
-                          key: ValueKey('online-square-$square'),
-                          onTap: () => _tap(square),
-                          // The online board drew flat colour while the
-                          // offline one was grained: the same skin looked
-                          // like two different boards.
-                          child: BoardSquareSurface(
-                            skin: boardSkin,
-                            isLight: light,
-                            pieceIsLight: piece == null
-                                ? null
-                                : piece.color == c.Color.WHITE,
-                            seed: index + (light ? 100 : 200),
-                            base: _selected == square
-                                ? boardSkin.selected
-                                : _premove?.from == square ||
-                                        _premove?.to == square
-                                    ? boardSkin.premove
-                                    : _moveAnimation.lastMove.contains(square)
-                                        ? Color.alphaBlend(
-                                            lastMoveTint, boardSkin.base(light))
-                                        : boardSkin.base(light),
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                if (piece != null &&
-                                    !hidden.contains(square) &&
-                                    !(_dragFrom == square &&
-                                        _dragPosition.value != null))
-                                  _piece(piece),
-                                if (legal)
-                                  LegalMoveMarker(capture: piece != null),
-                              ],
-                            ),
+                }
+              },
+              onPointerUp: (event) {
+                final from = _dragFrom;
+                _dragPosition.value = null;
+                setState(() {
+                  _dragFrom = null;
+                });
+                if (from == null || _sending) return;
+                if (event.localPosition.dx < 0 ||
+                    event.localPosition.dy < 0 ||
+                    event.localPosition.dx >= boardBox.maxWidth ||
+                    event.localPosition.dy >= boardBox.maxHeight) {
+                  return;
+                }
+                final to = squareAt(event.localPosition);
+                if (from == to) return;
+                if (!_myTurn) {
+                  _selected = from;
+                  _queuePremove(to);
+                  return;
+                }
+                setState(() {
+                  _selected = from;
+                  _targets = _game.generate_moves({'square': from});
+                });
+                _moveAnimation.skipNextTo(to);
+                _tap(to);
+              },
+              child: Stack(children: [
+                AnimatedBoardPieces(
+                  position: boardPosition(_game),
+                  flipped: _flipped,
+                  controller: _moveAnimation,
+                  pieceBuilder: (square) => _piece(_game.get(square)!),
+                  capturedPieceBuilder: _piece,
+                  builder: (context, hidden) => GridView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: 64,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 8),
+                    itemBuilder: (context, displayIndex) {
+                      final index = _flipped ? 63 - displayIndex : displayIndex;
+                      final file = index % 8;
+                      final rank = 8 - index ~/ 8;
+                      final square = '${'abcdefgh'[file]}$rank';
+                      final piece = _game.get(square);
+                      final light = (index ~/ 8 + file).isEven;
+                      final legal =
+                          _targets.any((move) => move.toAlgebraic == square);
+                      return GestureDetector(
+                        key: ValueKey('online-square-$square'),
+                        onTap: () => _tap(square),
+                        // The online board drew flat colour while the
+                        // offline one was grained: the same skin looked
+                        // like two different boards.
+                        child: BoardSquareSurface(
+                          skin: boardSkin,
+                          isLight: light,
+                          pieceIsLight: piece == null
+                              ? null
+                              : piece.color == c.Color.WHITE,
+                          seed: index + (light ? 100 : 200),
+                          base: _selected == square
+                              ? boardSkin.selected
+                              : _premove?.from == square ||
+                                      _premove?.to == square
+                                  ? boardSkin.premove
+                                  : _moveAnimation.lastMove.contains(square)
+                                      ? Color.alphaBlend(
+                                          lastMoveTint, boardSkin.base(light))
+                                      : boardSkin.base(light),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              if (piece != null &&
+                                  !hidden.contains(square) &&
+                                  !(_dragFrom == square &&
+                                      _dragPosition.value != null))
+                                _piece(piece),
+                              if (legal)
+                                LegalMoveMarker(capture: piece != null),
+                            ],
                           ),
-                        );
-                      },
-                    ),
-                  ),
-                  ValueListenableBuilder<Offset?>(
-                    valueListenable: _dragPosition,
-                    builder: (context, position, _) {
-                      final from = _dragFrom;
-                      if (from == null || position == null) {
-                        return const SizedBox.shrink();
-                      }
-                      return Positioned(
-                        key: const ValueKey('online-dragged-piece'),
-                        left: position.dx - boardBox.maxWidth / 16,
-                        top: position.dy - boardBox.maxHeight / 16,
-                        width: boardBox.maxWidth / 8,
-                        height: boardBox.maxHeight / 8,
-                        child: IgnorePointer(
-                          child: _piece(_game.get(from)!),
                         ),
                       );
                     },
                   ),
-                ]),
-              );
-            },
+                ),
+                ValueListenableBuilder<Offset?>(
+                  valueListenable: _dragPosition,
+                  builder: (context, position, _) {
+                    final from = _dragFrom;
+                    if (from == null || position == null) {
+                      return const SizedBox.shrink();
+                    }
+                    return Positioned(
+                      key: const ValueKey('online-dragged-piece'),
+                      left: position.dx - boardBox.maxWidth / 16,
+                      top: position.dy - boardBox.maxHeight / 16,
+                      width: boardBox.maxWidth / 8,
+                      height: boardBox.maxHeight / 8,
+                      child: IgnorePointer(
+                        child: _piece(_game.get(from)!),
+                      ),
+                    );
+                  },
+                ),
+              ]),
+            );
+          },
         ),
       );
 
@@ -829,14 +820,14 @@ class _PlayerBarState extends State<_PlayerBar> {
             decoration: BoxDecoration(
               color: widget.highlighted
                   ? const Color(0xfff3eee7)
-                  : const Color(0xff202120),
+                  : const Color(0xff2a1a10),
               borderRadius: BorderRadius.circular(7),
             ),
             child: LText(
               time,
               style: TextStyle(
                 color: widget.highlighted
-                    ? const Color(0xff202120)
+                    ? const Color(0xff2a1a10)
                     : const Color(0xfff3eee7),
                 fontSize: 20,
                 fontWeight: FontWeight.w700,

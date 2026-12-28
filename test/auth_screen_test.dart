@@ -21,20 +21,24 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await openSignIn(tester);
 
-    expect(find.text('GİRİŞ YAP'), findsWidgets);
+    expect(find.text('Giriş yap'), findsWidgets);
     expect(find.byKey(const ValueKey('email-field')), findsOneWidget);
     expect(find.byKey(const ValueKey('password-field')), findsOneWidget);
     final input = tester.widget<TextField>(find.descendant(
         of: find.byKey(const ValueKey('email-field')),
         matching: find.byType(TextField)));
-    expect(input.style?.color, const Color(0xff211712));
-    expect(input.decoration?.labelStyle?.color, const Color(0xff65584e));
-    expect(input.decoration?.prefixIconColor, const Color(0xff65584e));
+    // The fields are dark wood, so what is typed into them has to be light.
+    expect(input.style!.color!.computeLuminance(), greaterThan(.7));
+    final theme =
+        Theme.of(tester.element(find.byKey(const ValueKey('email-field'))))
+            .inputDecorationTheme;
+    expect(theme.labelStyle!.color!.computeLuminance(), greaterThan(.4));
+    expect(theme.prefixIconColor!.computeLuminance(), greaterThan(.4));
 
     await tester.tap(find.byKey(const ValueKey('auth-mode-toggle')));
     await tester.pump();
 
-    expect(find.text('HESAP OLUŞTUR'), findsOneWidget);
+    expect(find.text('Hesap oluştur'), findsOneWidget);
     expect(find.byKey(const ValueKey('username-field')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

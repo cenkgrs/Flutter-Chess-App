@@ -11,7 +11,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const MyApp());
-    expect(find.text('OYUNA BAŞLA'), findsOneWidget);
+    expect(find.text('Oyuna başla'), findsOneWidget);
     expect(find.text('Asistan'), findsOneWidget);
     expect(find.byKey(const ValueKey('menu-premium')), findsNothing);
     expect(find.byKey(const ValueKey('menu-board-theme')), findsNothing);
@@ -19,13 +19,13 @@ void main() {
     // The card asks which kind of game first; the clocks come after.
     await tester.tap(find.byKey(const ValueKey('online-play')));
     await tester.pumpAndSettle();
-    expect(find.text('NASIL OYNAYALIM?'), findsOneWidget);
+    expect(find.text('Nasıl oynayalım?'), findsOneWidget);
     expect(find.byKey(const ValueKey('mode-friend')), findsOneWidget);
     expect(find.byKey(const ValueKey('mode-computer')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('mode-online')));
     await tester.pumpAndSettle();
-    expect(find.text('SÜRE SEÇ'), findsOneWidget);
+    expect(find.text('Süre seç'), findsOneWidget);
     expect(find.byKey(const ValueKey('time-1+0')), findsOneWidget);
     expect(find.byKey(const ValueKey('time-3+2')), findsOneWidget);
     expect(find.byKey(const ValueKey('time-15+10')), findsOneWidget);

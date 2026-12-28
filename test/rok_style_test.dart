@@ -24,7 +24,7 @@ void main() {
       FilledButton(onPressed: () {}, child: const Text('Menüye dön'))
     ]))));
     final context = tester.element(find.byType(AlertDialog));
-    expect(Theme.of(context).dialogTheme.backgroundColor, rokGraphite);
+    expect(Theme.of(context).dialogTheme.backgroundColor, rokSurface);
     expect(find.text('Kazandın!'), findsOneWidget);
     expect(find.text('Menüye dön'), findsOneWidget);
   });

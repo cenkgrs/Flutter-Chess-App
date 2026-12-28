@@ -98,4 +98,6 @@ export const EVENT_NAMES = [
   'subscription_restored',
   'theme_changed',
   'piece_set_changed',
+  'ad_shown',
+  'ad_reward',
 ];
