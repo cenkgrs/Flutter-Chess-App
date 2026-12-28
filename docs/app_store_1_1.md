@@ -154,23 +154,28 @@ artık sebebi (`reason`) ve patı kimin yaptığını (`by`) da yazıyor.
 **English (U.S.):**
 
 ```
-Used up today's analysis or assisted game? Watch a short ad and get one
+A new look. Home, Puzzles, Play, Rankings and Profile are now one tap away
+at the bottom of the screen.
+
+Out of analysis or assisted games for today? Watch a short ad and get one
 more.
 
-ROK now shows an ad between some games against the computer. Premium has no
+Games against the computer now show an ad from time to time. Premium has no
 ads.
-
-New chess engine.
 ```
 
 **Türkçe:**
 
 ```
+Yeni görünüm. Ana sayfa, Bulmaca, Oyna, Sıralama ve Profil artık ekranın
+altında, tek dokunuş uzağında.
+
 Günlük analiz ya da asistan hakkın bitti mi? Kısa bir reklam izle, bir hak
 daha kazan.
 
-Bilgisayara karşı bazı maçların arasında artık reklam çıkıyor. Premium'da
-reklam yok.
-
-Satranç motoru yenilendi.
+Bilgisayara karşı maçların arasında artık zaman zaman reklam çıkıyor.
+Premium'da reklam yok.
 ```
+
+29.12.2026'da derleme 7 ile incelemeye gönderildi. App Privacy aynı gün
+güncellendi: izleme evet, yaş anketinde Advertising evet, derece 4+ kaldı.

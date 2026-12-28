@@ -32,7 +32,7 @@ FRAMES = [
      "Play online, with a friend<br>or against the engine."),
 ]
 # file, left, top, tilt. The outer pair runs off the canvas on purpose.
-HEADER = [("puzzle", -190, 300, -9), ("assistant", 440, 170, -5),
+HEADER = [("play", -190, 300, -9), ("assistant", 440, 170, -5),
           ("review", 2710, 170, 5), ("levels", 3340, 300, 9)]
 
 CSS = """*{margin:0;box-sizing:border-box}

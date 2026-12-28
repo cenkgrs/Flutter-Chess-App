@@ -59,8 +59,9 @@ Build yüklenip işlenmeden bu bölüm görünmez. Göründüğünde:
 ROK is a chess app. Most of it works without an account: play against the
 engine, the in-game assistant, post-game analysis, and board and piece themes.
 
-An account is required for puzzles, online play, friend rooms, puzzle duels
-and the rating boards. Please use the demo account above.
+An account is required for rated puzzles, the daily puzzle, online play,
+friend rooms, puzzle duels and the rating boards. Please use the demo account
+above. Without one, the Puzzles tab offers three sample puzzles.
 
 New in 1.4: the app shows ads through Google AdMob to players without ROK
 Premium. One may appear after a finished game against the computer, starting
@@ -71,11 +72,11 @@ tap Review, then Resign, and return to the menu, twice. The app works the same i
 Without Premium, every user gets one assisted game and one analysis per day,
 and can watch a rewarded ad for one more. ROK Premium removes the ads and the
 daily limit, and unlocks four of the nine boards and four of the nine piece
-sets. It is reached from the menu button at the top right of the home screen,
-then "ROK Premium".
+sets. It is reached from the Profile tab at the bottom right, then
+"ROK Premium".
 
 The chess engine is Patricia, used under the MIT license. Notices are in the
-app under Settings > Licenses.
+app under Profile > Settings > Licenses.
 ```
 
 Notun içindeki yol tarifleri arayüz değiştikçe eskiyor. 1.1'de ikisi birden
@@ -219,6 +220,11 @@ satranç,chess,bulmaca,puzzle,online,düello,strateji,tahta oyunu,taktik,zeka,a�
 **Privacy Policy URL:** https://cenkgrs.github.io/rok-site/privacy.html
 
 ## Ekran görüntüleri
+
+**Yüklenecek klasör: `store/marketing/1206x2622/`.** 1.3'te kabul edilen ve
+mağazada duran görseller 1206 × 2622. App Store Connect'teki alan 1320, 1290,
+1284 ve 1242 genişliklerini "File dimensions are invalid" diye reddetti
+(29.12.2026). Başka boyut deneme.
 
 Zorunlu set: **iPhone with Dynamic Island (medium display)**, 1179 × 2556.
 iPhone 14 Pro tam bu ölçüyü verir, yani görüntüler doğrudan telefondan
