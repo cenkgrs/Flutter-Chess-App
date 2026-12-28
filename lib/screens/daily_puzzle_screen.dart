@@ -1,3 +1,4 @@
+import '../widgets/puzzle_frame.dart';
 import '../theme/board_theme.dart';
 import '../l10n/app_language.dart';
 import '../widgets/guest_puzzles.dart';
@@ -253,7 +254,7 @@ class _DailyPuzzleScreenState extends State<DailyPuzzleScreen> {
         final reminder = PuzzleReminder.instance;
         if (reminder.asked || reminder.enabled) return const SizedBox.shrink();
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          padding: const EdgeInsets.only(top: 8),
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
             decoration: BoxDecoration(
@@ -426,94 +427,101 @@ class _DailyPuzzleScreenState extends State<DailyPuzzleScreen> {
                   load();
                 }
               })
-          : SafeArea(
-              child: SingleChildScrollView(
-                  child: Column(children: [
-              Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                  child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.local_fire_department_rounded,
-                            color: Color(0xffe0a050)),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: LText(
-                              'Seri: ${row?['current_streak'] ?? 0} gün',
-                              key: const ValueKey('daily-streak'),
-                              style: const TextStyle(
-                                  color: rokBone,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w600)),
-                        ),
-                      ])),
-              _reminderStrip(),
-              if (row != null && row['empty'] != true) ...[
-                const SizedBox(height: 10),
-                // Clock on one side, level on the other, framing the board.
-                Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-                    child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          if (row['status'] == 'active')
-                            ValueListenableBuilder<int>(
-                                valueListenable: elapsed,
-                                builder: (_, seconds, __) => RokStatChip(
-                                    icon: Icons.timer_outlined,
-                                    value:
-                                        '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}'))
-                          else
-                            const SizedBox.shrink(),
-                          RokStatChip(
-                              icon: Icons.trending_up_rounded,
-                              label: 'Seviye',
-                              value: '${row['difficulty']}'),
-                        ])),
-                Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                    child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [TurnKing(game.turn, size: 54)])),
-                Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
-                    child: _board()),
+          : PuzzleFrame(
+              above: [
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Icon(Icons.local_fire_department_rounded,
+                      color: rokBrass, size: 22),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: LText('Seri: ${row?['current_streak'] ?? 0} gün',
+                        key: const ValueKey('daily-streak'),
+                        maxLines: 1,
+                        style: RokText.heading.copyWith(fontSize: 19)),
+                  ),
+                ]),
+                _reminderStrip(),
+                if (row != null && row['empty'] != true) ...[
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    if (row['status'] == 'active') ...[
+                      ValueListenableBuilder<int>(
+                          valueListenable: elapsed,
+                          builder: (_, seconds, __) => RokStatChip(
+                              icon: Icons.timer_outlined,
+                              value:
+                                  '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}')),
+                      const SizedBox(width: 8),
+                    ],
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: RokStatChip(
+                            icon: Icons.trending_up_rounded,
+                            label: 'Seviye',
+                            value: '${row['difficulty']}'),
+                      ),
+                    ),
+                    const Spacer(),
+                    TurnKing(game.turn, size: 44),
+                  ]),
+                ],
               ],
-              if (busy) const LinearProgressIndicator(),
-              Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: LText(
-                      row?['empty'] == true
-                          ? 'Bugün için bulmaca hazırlanıyor. Daha sonra tekrar gel.'
-                          : message,
-                      key: const ValueKey('daily-message'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          color: rokBone, fontSize: 14, height: 1.35))),
-              if (row?['status'] == 'active')
-                Wrap(spacing: 10, alignment: WrapAlignment.center, children: [
-                  TextButton.icon(
-                      onPressed: busy ? null : () => action('hint'),
-                      icon:
-                          const Icon(Icons.lightbulb_outline_rounded, size: 19),
-                      label: const LText('İpucu')),
-                  OutlinedButton.icon(
-                      onPressed: busy ? null : _confirmReveal,
-                      icon: const Icon(Icons.visibility_outlined, size: 19),
-                      style: OutlinedButton.styleFrom(
-                          foregroundColor: rokBone,
-                          backgroundColor: const Color(0x33000000),
-                          side: const BorderSide(color: Color(0xff6d6356))),
-                      label: const LText('Çözümü göster')),
-                ])
-              else if (finished)
-                const LText('Yarın yeni bulmaca seni bekliyor.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: rokBone))
-              else if (!busy)
-                FilledButton(
-                    onPressed: load, child: const LText('Tekrar dene')),
-            ]))),
+              board: row != null && row['empty'] != true ? _board() : null,
+              below: [
+                SizedBox(
+                    height: 3,
+                    child: busy ? const LinearProgressIndicator() : null),
+                SizedBox(
+                  height: 44,
+                  child: Center(
+                    child: LText(
+                        row?['empty'] == true
+                            ? 'Bugün için bulmaca hazırlanıyor. Daha sonra tekrar gel.'
+                            : message,
+                        key: const ValueKey('daily-message'),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: RokText.body.copyWith(color: rokBone)),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                if (row?['status'] == 'active')
+                  Row(children: [
+                    Expanded(
+                      child: TextButton.icon(
+                          onPressed: busy ? null : () => action('hint'),
+                          icon: const Icon(Icons.lightbulb_outline_rounded,
+                              size: 19),
+                          label: const LText('İpucu', maxLines: 1)),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                          onPressed: busy ? null : _confirmReveal,
+                          icon: const Icon(Icons.visibility_outlined, size: 19),
+                          label: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: LText('Çözümü göster', maxLines: 1))),
+                    ),
+                  ])
+                else if (finished)
+                  const SizedBox(
+                    height: 50,
+                    child: Center(
+                      child: LText('Yarın yeni bulmaca seni bekliyor.',
+                          textAlign: TextAlign.center, style: RokText.body),
+                    ),
+                  )
+                else if (!busy)
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                        onPressed: load, child: const LText('Tekrar dene')),
+                  ),
+              ],
+            ),
     );
   }
 }

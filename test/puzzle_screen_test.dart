@@ -1,6 +1,7 @@
 import 'package:chess/chess.dart' as c;
 import 'package:chess_puzzle_app/screens/puzzle_screen.dart';
 import 'package:chess_puzzle_app/widgets/guest_puzzles.dart';
+import 'package:chess_puzzle_app/widgets/rok_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,8 +30,7 @@ void main() {
                 reason: '${puzzle.fen} ${move.toAlgebraic}');
           }
         }
-        expect(
-            game.move({'from': uci.substring(0, 2), 'to': uci.substring(2)}),
+        expect(game.move({'from': uci.substring(0, 2), 'to': uci.substring(2)}),
             isTrue);
       }
       expect(game.in_checkmate, isTrue, reason: puzzle.fen);
@@ -42,8 +42,7 @@ void main() {
     // The glint on the sign-in button never rests.
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(
-        tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(const MaterialApp(home: PuzzleScreen()));
     expect(find.text('Tek hamlede mat. Görebiliyor musun?'), findsOneWidget);
     // Rated puzzles stay on the server.
@@ -72,4 +71,48 @@ void main() {
     expect(find.byKey(const ValueKey('guest-sign-in')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  // The buttons under the board once sat behind the bar on a real phone: the
+  // page scrolled, and only the guest's version of it had been measured.
+  // Each phone with its own status bar, and the room the bar and its raised
+  // circle take at the bottom.
+  for (final (size, top, bottom) in const [
+    (Size(393, 852), 59.0, 125.0),
+    (Size(375, 667), 20.0, 103.0),
+    (Size(440, 956), 62.0, 125.0),
+  ]) {
+    testWidgets('a signed-in puzzle fits $size above the bar', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+          theme: rokTheme(),
+          home: MediaQuery(
+              data: MediaQueryData(
+                  size: size,
+                  padding: EdgeInsets.only(top: top, bottom: bottom)),
+              child: PuzzleScreen(
+                  request: (name, params) async => {
+                        'attempt_id': 'a',
+                        'fen': '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',
+                        'step': 0,
+                        'status': 'active',
+                        'rating': 1274,
+                        'points': 2535,
+                        'difficulty': 907,
+                      }))));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final page = tester.state<ScrollableState>(find.byType(Scrollable).first);
+      expect(page.position.maxScrollExtent, 0);
+      for (final word in ['İpucu', 'Çözümü göster', 'Geç']) {
+        expect(tester.getRect(find.text(word)).bottom,
+            lessThanOrEqualTo(size.height - bottom),
+            reason: word);
+      }
+      // The board is still one worth playing on.
+      expect(tester.getSize(find.byType(GridView)).width, greaterThan(240));
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 }

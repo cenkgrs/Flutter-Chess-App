@@ -1,6 +1,7 @@
+import '../widgets/puzzle_frame.dart';
 import '../theme/board_theme.dart';
 import '../l10n/app_language.dart';
-import '../widgets/rok_style.dart';
+import '../widgets/rok_kit.dart';
 import 'dart:async';
 import 'package:chess/chess.dart' as c;
 import 'package:flutter/material.dart';
@@ -14,8 +15,13 @@ import '../widgets/board_drag.dart';
 import '../widgets/guest_puzzles.dart';
 import '../widgets/move_animation.dart';
 
+/// Stands in for the server in tests.
+typedef PuzzleRequest = Future<Map<String, dynamic>> Function(
+    String, Map<String, dynamic>);
+
 class PuzzleScreen extends StatefulWidget {
-  const PuzzleScreen({super.key});
+  const PuzzleScreen({super.key, this.request});
+  final PuzzleRequest? request;
   @override
   State<PuzzleScreen> createState() => _PuzzleScreenState();
 }
@@ -31,10 +37,19 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   final moveAnimation = MoveAnimationController();
   Timer? timer;
 
+  bool get signedIn => widget.request != null || AppBackend.currentUser != null;
+
+  Future<Map<String, dynamic>> _call(String name,
+          [Map<String, dynamic> params = const {}]) async =>
+      widget.request != null
+          ? await widget.request!(name, params)
+          : Map<String, dynamic>.from(
+              await AppBackend.client.rpc(name, params: params) as Map);
+
   @override
   void initState() {
     super.initState();
-    if (AppBackend.currentUser != null) load();
+    if (signedIn) load();
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
       final start = attempt?['started_at'];
       if (start is String && attempt?['status'] == 'active') {
@@ -53,8 +68,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       message = '';
     });
     try {
-      final row = Map<String, dynamic>.from(
-          await AppBackend.client.rpc('start_puzzle') as Map);
+      final row = await _call('start_puzzle');
       if (!mounted) return;
       setState(() {
         attempt = row;
@@ -86,13 +100,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     if (busy || attempt == null) return;
     setState(() => busy = true);
     try {
-      final response = Map<String, dynamic>.from(
-          await AppBackend.client.rpc('puzzle_action', params: {
+      final response = await _call('puzzle_action', {
         'p_attempt_id': attempt!['attempt_id'],
         'p_action': kind,
         'p_move': move,
         'p_step': attempt!['step'],
-      }) as Map);
+      });
       if (!mounted) return;
       final acceptedMove = kind == 'move' && response['correct'] != false;
       final solved = response['status'] == 'solved';
@@ -274,21 +287,20 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   Widget build(BuildContext context) => RokScaffold(
         backgroundColor: const Color(0xff2a1a10),
         appBar: AppBar(
-            title: const LText('Bulmacalar'),
-            actions: [
-              if (AppBackend.currentUser != null)
-                IconButton(
-                  tooltip: tr(context, 'Bulmaca sıralaması'),
-                  icon: const Icon(Icons.emoji_events_outlined),
-                  onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const PuzzleLeaderboardScreen())),
-                )
-            ],
-            backgroundColor: const Color(0xff2a1a10),
-            foregroundColor: rokBone),
-        body: AppBackend.currentUser == null
+          title: const LText('Bulmacalar'),
+          actions: [
+            if (signedIn)
+              IconButton(
+                tooltip: tr(context, 'Bulmaca sıralaması'),
+                icon: const Icon(Icons.emoji_events_outlined),
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const PuzzleLeaderboardScreen())),
+              )
+          ],
+        ),
+        body: !signedIn
             ? GuestPuzzles(
                 offer:
                     'Giriş yap, seviyene göre bulmacalar gelsin, çözdükçe puanın artsın.',
@@ -297,77 +309,112 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                       MaterialPageRoute(builder: (_) => const AuthScreen()));
                   if (mounted && AppBackend.currentUser != null) load();
                 })
-            : SafeArea(
-                child: SingleChildScrollView(
-                    child: Column(children: [
-                Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: LText(
-                      'Seviyen: ${attempt?['rating'] ?? 1200}  ·  Puan: ${attempt?['points'] ?? 0}',
-                      style: const TextStyle(
-                          color: rokBone,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600),
-                    )),
-                if (attempt != null && attempt!['empty'] != true) ...[
-                  LText('Bulmaca zorluğu: ${attempt!['difficulty']}',
-                      style: const TextStyle(
-                          color: Color(0xffb9aea5), fontSize: 13)),
-                  ValueListenableBuilder<int>(
-                      valueListenable: elapsed,
-                      builder: (_, seconds, __) => LText(
-                          '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}',
-                          style: const TextStyle(
-                              color: Color(0xffb9aea5), fontSize: 13))),
-                  // Whose move it is, beside the board rather than over it:
-                  // on the board it covered a square, and the corner square
-                  // is often the one the puzzle turns on.
-                  Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-                      child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [TurnKing(game.turn, size: 54)])),
-                  Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
-                      child: AspectRatio(
-                          aspectRatio: 1,
-                          child: RokBoardFrame(child: _board()))),
-                ],
-                if (busy) const LinearProgressIndicator(),
-                Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: LText(
-                        attempt?['empty'] == true
-                            ? 'Bu seviyede yeni bulmaca havuzu hazırlanıyor. Daha sonra tekrar gel.'
-                            : message,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            color: rokBone, fontSize: 14, height: 1.35))),
-                if (attempt?['status'] == 'active')
-                  Wrap(spacing: 8, children: [
-                    TextButton(
-                        onPressed: busy ? null : () => action('hint'),
-                        child: const LText('İpucu')),
-                    TextButton(
-                        onPressed: busy ? null : () => action('reveal'),
-                        child: const LText('Çözümü göster')),
-                    TextButton(
-                        onPressed: busy ? null : () => action('skip'),
-                        child: const LText('Geç')),
-                  ])
-                else
-                  FilledButton(
-                      onPressed: busy ? null : load,
-                      child: const LText('Sonraki bulmaca')),
-                const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: LText(
-                        'Zorluk + hız bonusu · İpucu puan kazandırmaz\nYanlış denemeler puanı azaltır.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: Color(0xff9a8f85),
-                            fontSize: 12.5,
-                            height: 1.4))),
-              ]))),
+            : _signedIn(),
       );
+
+  Widget _signedIn() {
+    final row = attempt;
+    final shown = row != null && row['empty'] != true;
+    return PuzzleFrame(
+      above: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              RokStatChip(
+                  icon: Icons.trending_up_rounded,
+                  label: 'Seviyen',
+                  value: '${row?['rating'] ?? 1200}'),
+              const SizedBox(width: 8),
+              RokStatChip(
+                  icon: Icons.star_outline_rounded,
+                  label: 'Puan',
+                  value: '${row?['points'] ?? 0}'),
+            ]),
+          ),
+        ),
+        if (shown) ...[
+          const SizedBox(height: 8),
+          // Whose move it is, beside the board rather than over it: on the
+          // board it covered a square, and the corner square is often the
+          // one the puzzle turns on.
+          Row(children: [
+            ValueListenableBuilder<int>(
+                valueListenable: elapsed,
+                builder: (_, seconds, __) => RokStatChip(
+                    icon: Icons.timer_outlined,
+                    value:
+                        '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}')),
+            const SizedBox(width: 8),
+            Expanded(
+              child: LText('Bulmaca zorluğu: ${row['difficulty']}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: RokText.caption.copyWith(color: rokFaint)),
+            ),
+            const SizedBox(width: 8),
+            TurnKing(game.turn, size: 44),
+          ]),
+        ],
+      ],
+      board: shown ? RokBoardFrame(child: _board()) : null,
+      below: [
+        SizedBox(
+            height: 3, child: busy ? const LinearProgressIndicator() : null),
+        SizedBox(
+          height: 44,
+          child: Center(
+            child: LText(
+                row?['empty'] == true
+                    ? 'Bu seviyede yeni bulmaca havuzu hazırlanıyor. Daha sonra tekrar gel.'
+                    : message,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: RokText.body.copyWith(color: rokBone)),
+          ),
+        ),
+        const SizedBox(height: 4),
+        if (row?['status'] == 'active')
+          Row(children: [
+            Expanded(
+              child: TextButton(
+                  onPressed: busy ? null : () => action('hint'),
+                  child: const _Fit('İpucu')),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 2,
+              child: OutlinedButton(
+                  onPressed: busy ? null : () => action('reveal'),
+                  child: const _Fit('Çözümü göster')),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextButton(
+                  onPressed: busy ? null : () => action('skip'),
+                  child: const _Fit('Geç')),
+            ),
+          ])
+        else
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+                onPressed: busy ? null : load,
+                child: const LText('Sonraki bulmaca')),
+          ),
+      ],
+    );
+  }
+}
+
+/// A button's word, made smaller before it is ever cut short.
+class _Fit extends StatelessWidget {
+  const _Fit(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => FittedBox(
+      fit: BoxFit.scaleDown, child: LText(text, maxLines: 1, softWrap: false));
 }

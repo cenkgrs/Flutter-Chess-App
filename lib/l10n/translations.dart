@@ -1208,6 +1208,8 @@ const translations = <String, List<String>>{
   'Uygulama': ['App', 'App', 'Приложение'],
   'Hakkında': ['About', 'Info', 'О приложении'],
   'Dil, tahta görünümü, ses ve hatırlatıcı': ['Language, board look, sound and reminder', 'Sprache, Brett, Ton und Erinnerung', 'Язык, доска, звук и напоминание'],
+  'Seviyen': ['Your level', 'Dein Niveau', 'Ваш уровень'],
+  'Puan': ['Points', 'Punkte', 'Очки'],
   'Kodla davet et': [
     'Invite with a code',
     'Per Code einladen',
